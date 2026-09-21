@@ -1,0 +1,111 @@
+﻿using ShopAPI.Domain.Categories.ValueObjects;
+using ShopAPI.Domain.Shared.Exceptions;
+using ShopAPI.Domain.Shared.ValueObjects;
+
+namespace ShopAPI.Domain.Categories;
+
+public class Category
+{
+    public int Id { get; private set; }
+    public CategoryName Name { get; private set; }
+    public Image? Image { get; private set; }
+    public bool IsActive { get; private set; } = true;
+    public int? ParentCategoryId { get; private set; }
+
+    private readonly List<int> _parentPath = new();
+    public IReadOnlyList<int> ParentPath => _parentPath.AsReadOnly();
+
+    private readonly List<int> _attributeIds = new();
+    public IReadOnlyList<int> AttributeIds => _attributeIds.AsReadOnly();
+
+    private Category()
+    {
+        Name = null!;
+    }
+
+    internal Category(
+        CategoryName name,
+        Image? image,
+        bool isActive,
+        int? parentCategoryId,
+        IEnumerable<int>? parentPath,
+        IEnumerable<int>? attributeIds)
+    {
+        Name = name ?? throw new ArgumentNullException(nameof(name));
+        Image = image;
+        IsActive = isActive;
+        ParentCategoryId = parentCategoryId;
+
+        if (parentPath is not null)
+            _parentPath.AddRange(parentPath);
+
+        if (attributeIds is not null)
+            _attributeIds.AddRange(attributeIds);
+    }
+
+    internal static Category Create(
+        string name,
+        string? imageUrl,
+        bool isActive,
+        int? parentCategoryId,
+        IEnumerable<int>? parentPath,
+        IEnumerable<int>? attributeIds)
+    {
+        var categoryName = new CategoryName(name);
+        var image = imageUrl is not null ? new Image(imageUrl) : null;
+
+        return new Category(categoryName, image, isActive, parentCategoryId, parentPath, attributeIds);
+    }
+
+    // ===== Публичные методы =====
+
+    public void Rename(CategoryName name)
+    {
+        Name = name ?? throw new ArgumentNullException(nameof(name));
+    }
+
+    public void SetImage(Image image)
+    {
+        Image = image ?? throw new ArgumentNullException(nameof(image));
+    }
+
+    public void RemoveImage() => Image = null;
+
+    public void Activate() => IsActive = true;
+    public void Deactivate() => IsActive = false;
+    public void Toggle() => IsActive = !IsActive;
+
+    // ===== Внутренние методы =====
+
+    internal void AddAttribute(int attributeId)
+    {
+        if (attributeId <= 0)
+            throw new DomainException("AttributeId должен быть положительным", "Category.InvalidAttributeId");
+
+        if (_attributeIds.Contains(attributeId))
+            throw new DomainException("Атрибут уже добавлен к категории", "Category.AttributeAlreadyExists");
+
+        _attributeIds.Add(attributeId);
+    }
+
+    internal void RemoveAttribute(int attributeId)
+    {
+        if (!_attributeIds.Remove(attributeId))
+            throw new DomainException("Атрибут не найден у категории", "Category.AttributeNotFound");
+    }
+
+    internal void SyncAttributes(IReadOnlyList<int> newAttributeIds)
+    {
+        if (newAttributeIds is null)
+            throw new ArgumentNullException(nameof(newAttributeIds));
+
+        if (newAttributeIds.Any(id => id <= 0))
+            throw new DomainException("AttributeId должен быть положительным", "Category.InvalidAttributeId");
+
+        if (newAttributeIds.Distinct().Count() != newAttributeIds.Count)
+            throw new DomainException("Список атрибутов содержит дубликаты", "Category.DuplicateAttributeSync");
+
+        _attributeIds.Clear();
+        _attributeIds.AddRange(newAttributeIds);
+    }
+}

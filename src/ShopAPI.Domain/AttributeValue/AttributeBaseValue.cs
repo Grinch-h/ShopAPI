@@ -1,0 +1,36 @@
+﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Shared.Exceptions;
+
+namespace ShopAPI.Domain.AttributeValue;
+
+public abstract class AttributeBaseValue : IEquatable<AttributeBaseValue>
+{
+    public int AttributeId { get; }
+    public abstract AttributeValueType ValueType { get; }
+    public abstract object? GetRawValue();
+    public abstract bool HasValue { get; }
+
+    protected AttributeBaseValue(int attributeId)
+    {
+        if (attributeId <= 0)
+            throw new DomainException(
+                "AttributeId должен быть положительным",
+                "AttributeValue.InvalidAttributeId");
+
+        AttributeId = attributeId;
+    }
+
+    public abstract AttributeBaseValue UpdateValue(object? newValue);
+
+    public abstract bool Equals(AttributeBaseValue? other);
+
+    public override bool Equals(object? obj) => Equals(obj as AttributeBaseValue);
+
+    public override int GetHashCode() => HashCode.Combine(AttributeId, ValueType, GetRawValue());
+
+    public static bool operator ==(AttributeBaseValue? left, AttributeBaseValue? right)
+        => Equals(left, right);
+
+    public static bool operator !=(AttributeBaseValue? left, AttributeBaseValue? right)
+        => !Equals(left, right);
+}
