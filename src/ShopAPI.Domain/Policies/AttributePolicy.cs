@@ -7,10 +7,17 @@ namespace ShopAPI.Domain.Policies;
 public class AttributePolicy
 {
     private readonly ICategoryAttributeRepository _attributes;
+    private readonly ICategoryRepository _categories;
+    private readonly IProductRepository _products;
 
-    public AttributePolicy(ICategoryAttributeRepository attributes)
+    public AttributePolicy(
+        ICategoryAttributeRepository attributes,
+        ICategoryRepository categories,
+        IProductRepository products)
     {
         _attributes = attributes ?? throw new ArgumentNullException(nameof(attributes));
+        _categories = categories ?? throw new ArgumentNullException(nameof(categories));
+        _products = products ?? throw new ArgumentNullException(nameof(products));
     }
 
     public async Task EnsureExistsAsync(int attributeId, CancellationToken ct)
@@ -39,32 +46,6 @@ public class AttributePolicy
                 "Attribute.SomeNotFound");
     }
 
-    public async Task EnsureActiveAsync(int attributeId, CancellationToken ct)
-    {
-        var attribute = await _attributes.GetByIdAsync(attributeId, ct)
-            ?? throw new DomainException(
-                $"Атрибут с id {attributeId} не найден",
-                "Attribute.NotFound");
-
-        if (!attribute.IsActive)
-            throw new DomainException(
-                $"Атрибут {attributeId} деактивирован",
-                "Attribute.Inactive");
-    }
-
-    public async Task EnsureAllActiveAsync(IReadOnlyList<int> attributeIds, CancellationToken ct)
-    {
-        if (attributeIds is null) throw new ArgumentNullException(nameof(attributeIds));
-        if (attributeIds.Count == 0) return;
-
-        var loaded = await _attributes.GetByIdsAsync(attributeIds, ct);
-        var inactive = loaded.Where(a => !a.IsActive).Select(a => a.Id).ToList();
-        if (inactive.Count > 0)
-            throw new DomainException(
-                $"Атрибуты деактивированы: {string.Join(", ", inactive)}",
-                "Attribute.SomeInactive");
-    }
-
     public async Task EnsureNameUniqueAsync(string name, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -74,6 +55,19 @@ public class AttributePolicy
             throw new DomainException(
                 $"Атрибут с именем '{name}' уже существует",
                 "Attribute.NameNotUnique");
+    }
+
+    public async Task EnsureNotUsedAsync(int attributeId, CancellationToken ct)
+    {
+        if (await _categories.HasAttributeAsync(attributeId, ct))
+            throw new DomainException(
+                $"Атрибут {attributeId} используется в категориях и не может быть удалён",
+                "Attribute.UsedInCategories");
+
+        if (await _products.HasAttributeValueAsync(attributeId, ct))
+            throw new DomainException(
+                $"Атрибут {attributeId} имеет значения у товаров и не может быть удалён",
+                "Attribute.HasProductValues");
     }
 
     public async Task EnsureValueTypesMatchAsync(

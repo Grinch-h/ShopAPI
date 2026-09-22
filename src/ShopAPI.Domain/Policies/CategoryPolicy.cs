@@ -68,8 +68,6 @@ public class CategoryPolicy
                 $"Родительская категория с id {parentId} не найдена",
                 "Category.ParentNotFound");
 
-        // depth(child) = parent.ParentPath.Count + 2
-        // Требуем depth(child) <= MaxDepth
         if (parent.ParentPath.Count + 2 > MaxDepth)
             throw new DomainException(
                 $"Превышена максимальная глубина вложенности ({MaxDepth} уровней)",
@@ -77,9 +75,9 @@ public class CategoryPolicy
     }
 
     public async Task EnsureAttributesUniqueInTreeAsync(
-    Category category,
-    IReadOnlyList<int> candidateAttributeIds,
-    CancellationToken ct)
+        Category category,
+        IReadOnlyList<int> candidateAttributeIds,
+        CancellationToken ct)
     {
         if (category is null) throw new ArgumentNullException(nameof(category));
         if (candidateAttributeIds is null) throw new ArgumentNullException(nameof(candidateAttributeIds));
@@ -97,8 +95,6 @@ public class CategoryPolicy
                     forbidden.Add(attrId);
         }
 
-        // Потомков проверяем только у сохранённой категории.
-        // У новой Id = 0, потомков быть не может по определению.
         if (category.Id > 0)
         {
             var descendants = await _categories.GetDescendantsAsync(category.Id, ct);

@@ -1,5 +1,4 @@
-﻿using ShopAPI.Domain.Categories;
-using ShopAPI.Domain.Interfaces.Repositories;
+﻿using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Policies;
 using ShopAPI.Domain.Products;
 using ShopAPI.Domain.Products.ValueObjects;
@@ -11,29 +10,23 @@ namespace ShopAPI.Domain.Services;
 public class ProductDomainService
 {
     private readonly IProductRepository _products;
-    private readonly ICategoryRepository _categories;
     private readonly TenantPolicy _tenantPolicy;
     private readonly CategoryPolicy _categoryPolicy;
     private readonly AttributePolicy _attributePolicy;
     private readonly AttributeValuePolicy _attributeValuePolicy;
-    private readonly IUnitOfWork _uow;
 
     public ProductDomainService(
         IProductRepository products,
-        ICategoryRepository categories,
         TenantPolicy tenantPolicy,
         CategoryPolicy categoryPolicy,
         AttributePolicy attributePolicy,
-        AttributeValuePolicy attributeValuePolicy,
-        IUnitOfWork uow)
+        AttributeValuePolicy attributeValuePolicy)
     {
         _products = products ?? throw new ArgumentNullException(nameof(products));
-        _categories = categories ?? throw new ArgumentNullException(nameof(categories));
         _tenantPolicy = tenantPolicy ?? throw new ArgumentNullException(nameof(tenantPolicy));
         _categoryPolicy = categoryPolicy ?? throw new ArgumentNullException(nameof(categoryPolicy));
         _attributePolicy = attributePolicy ?? throw new ArgumentNullException(nameof(attributePolicy));
         _attributeValuePolicy = attributeValuePolicy ?? throw new ArgumentNullException(nameof(attributeValuePolicy));
-        _uow = uow ?? throw new ArgumentNullException(nameof(uow));
     }
 
     public async Task<Product> CreateAsync(
@@ -57,19 +50,10 @@ public class ProductDomainService
         await _categoryPolicy.EnsureExistsAsync(categoryId, ct);
         await _categoryPolicy.EnsureIsLeafAsync(categoryId, ct);
 
-        if (attributeValues.Count > 0)
-        {
-            _attributeValuePolicy.EnsureNoDuplicates(attributeValues);
-            await _attributeValuePolicy.EnsureBelongToCategoryTreeAsync(categoryId, attributeValues, ct);
-            await _attributeValuePolicy.EnsureAllTreeAttributesCoveredAsync(categoryId, attributeValues, ct);
-            await _attributePolicy.EnsureAllActiveAsync(attributeValues.Select(x => x.AttributeId).ToList(), ct);
-            await _attributePolicy.EnsureValueTypesMatchAsync(attributeValues, ct);
-        }
-        else
-        {
-            // Пустой список допустим только если у дерева нет атрибутов
-            await _attributeValuePolicy.EnsureAllTreeAttributesCoveredAsync(categoryId, attributeValues, ct);
-        }
+        _attributeValuePolicy.EnsureNoDuplicates(attributeValues);
+        await _attributeValuePolicy.EnsureBelongToCategoryTreeAsync(categoryId, attributeValues, ct);
+        await _attributeValuePolicy.EnsureAllTreeAttributesCoveredAsync(categoryId, attributeValues, ct);
+        await _attributePolicy.EnsureValueTypesMatchAsync(attributeValues, ct);
 
         var product = Product.Create(
             name,
@@ -85,7 +69,6 @@ public class ProductDomainService
             product.SyncAttributeValues(attributeValues);
 
         await _products.AddAsync(product, ct);
-        await _uow.SaveChangesAsync(ct);
 
         return product;
     }
@@ -116,8 +99,6 @@ public class ProductDomainService
             product.Activate();
         else
             product.Deactivate();
-
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task SetPriceAsync(int productId, Money? price, CancellationToken ct)
@@ -127,7 +108,6 @@ public class ProductDomainService
         await _tenantPolicy.EnsurePriceAllowedAsync(price, ct);
 
         product.SetPrice(price);
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task SetQuantityAsync(int productId, Quantity? quantity, CancellationToken ct)
@@ -137,7 +117,6 @@ public class ProductDomainService
         await _tenantPolicy.EnsureQuantityAllowedAsync(quantity, ct);
 
         product.SetQuantity(quantity);
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task ReplaceAttributeValuesAsync(
@@ -153,14 +132,10 @@ public class ProductDomainService
         _attributeValuePolicy.EnsureNoDuplicates(attributeValues);
         await _attributeValuePolicy.EnsureBelongToCategoryTreeAsync(product.CategoryId, attributeValues, ct);
         await _attributeValuePolicy.EnsureAllTreeAttributesCoveredAsync(product.CategoryId, attributeValues, ct);
-        await _attributePolicy.EnsureAllActiveAsync(attributeValues.Select(x => x.AttributeId).ToList(), ct);
         await _attributePolicy.EnsureValueTypesMatchAsync(attributeValues, ct);
 
         product.SyncAttributeValues(attributeValues);
-        await _uow.SaveChangesAsync(ct);
     }
-
-    // ===== Приватные =====
 
     private async Task<Product> LoadOrThrowAsync(int productId, CancellationToken ct)
     {

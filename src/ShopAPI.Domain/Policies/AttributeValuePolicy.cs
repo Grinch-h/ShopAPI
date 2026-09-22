@@ -13,7 +13,6 @@ public class AttributeValuePolicy
         _categories = categories ?? throw new ArgumentNullException(nameof(categories));
     }
 
-    // Все AttributeId из items принадлежат дереву категории
     public async Task EnsureBelongToCategoryTreeAsync(
         int categoryId,
         IReadOnlyList<AttributeValueSyncItem> items,
@@ -33,7 +32,6 @@ public class AttributeValuePolicy
         }
     }
 
-    // В items нет двух записей с одним AttributeId
     public void EnsureNoDuplicates(IReadOnlyList<AttributeValueSyncItem> items)
     {
         if (items is null) throw new ArgumentNullException(nameof(items));
@@ -49,7 +47,6 @@ public class AttributeValuePolicy
         }
     }
 
-    // Все атрибуты дерева категории представлены в items
     public async Task EnsureAllTreeAttributesCoveredAsync(
         int categoryId,
         IReadOnlyList<AttributeValueSyncItem> items,
@@ -61,7 +58,6 @@ public class AttributeValuePolicy
 
         if (treeAttributeIds.Count == 0)
         {
-            // У категории нет атрибутов в дереве — список должен быть пуст
             if (items.Count > 0)
                 throw new DomainException(
                     $"У категории {categoryId} нет атрибутов, но переданы значения",
@@ -77,8 +73,6 @@ public class AttributeValuePolicy
                 $"Не переданы значения для атрибутов дерева категории: {string.Join(", ", missing)}",
                 "AttributeValue.MissingValues");
     }
-
-    // ===== Приватные =====
 
     private async Task<HashSet<int>> LoadTreeAttributeIdsAsync(int categoryId, CancellationToken ct)
     {

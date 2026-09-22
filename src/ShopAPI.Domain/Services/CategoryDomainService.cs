@@ -1,4 +1,5 @@
 ﻿using ShopAPI.Domain.Attributes;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Categories.ValueObjects;
 using ShopAPI.Domain.Interfaces.Repositories;
@@ -15,22 +16,19 @@ public class CategoryDomainService
     private readonly ICategoryAttributeRepository _attributes;
     private readonly CategoryPolicy _categoryPolicy;
     private readonly AttributePolicy _attributePolicy;
-    private readonly IUnitOfWork _uow;
 
     public CategoryDomainService(
         ICategoryRepository categories,
         IProductRepository products,
         ICategoryAttributeRepository attributes,
         CategoryPolicy categoryPolicy,
-        AttributePolicy attributePolicy,
-        IUnitOfWork uow)
+        AttributePolicy attributePolicy)
     {
         _categories = categories ?? throw new ArgumentNullException(nameof(categories));
         _products = products ?? throw new ArgumentNullException(nameof(products));
         _attributes = attributes ?? throw new ArgumentNullException(nameof(attributes));
         _categoryPolicy = categoryPolicy ?? throw new ArgumentNullException(nameof(categoryPolicy));
         _attributePolicy = attributePolicy ?? throw new ArgumentNullException(nameof(attributePolicy));
-        _uow = uow ?? throw new ArgumentNullException(nameof(uow));
     }
 
     public async Task<Category> CreateAsync(
@@ -62,10 +60,7 @@ public class CategoryDomainService
         }
 
         if (attributeIds.Count > 0)
-        {
             await _attributePolicy.EnsureAllExistAsync(attributeIds, ct);
-            await _attributePolicy.EnsureAllActiveAsync(attributeIds, ct);
-        }
 
         var category = Category.Create(
             name,
@@ -79,7 +74,6 @@ public class CategoryDomainService
             await _categoryPolicy.EnsureAttributesUniqueInTreeAsync(category, attributeIds, ct);
 
         await _categories.AddAsync(category, ct);
-        await _uow.SaveChangesAsync(ct);
 
         return category;
     }
@@ -104,8 +98,6 @@ public class CategoryDomainService
             category.Activate();
         else
             category.Deactivate();
-
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task AddAttributeAsync(int categoryId, int attributeId, CancellationToken ct)
@@ -113,7 +105,6 @@ public class CategoryDomainService
         var category = await LoadOrThrowAsync(categoryId, ct);
 
         await _attributePolicy.EnsureExistsAsync(attributeId, ct);
-        await _attributePolicy.EnsureActiveAsync(attributeId, ct);
 
         var candidate = new List<int>(category.AttributeIds) { attributeId };
         await _categoryPolicy.EnsureAttributesUniqueInTreeAsync(category, candidate, ct);
@@ -124,8 +115,6 @@ public class CategoryDomainService
             ?? throw new DomainException($"Атрибут {attributeId} не найден", "Attribute.NotFound");
 
         await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute, add: true, ct);
-
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task RemoveAttributeAsync(int categoryId, int attributeId, CancellationToken ct)
@@ -135,8 +124,6 @@ public class CategoryDomainService
         category.RemoveAttribute(attributeId);
 
         await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute: null, add: false, attributeId, ct);
-
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task SyncAttributesAsync(
@@ -152,7 +139,6 @@ public class CategoryDomainService
         if (attributeIds.Count > 0)
         {
             await _attributePolicy.EnsureAllExistAsync(attributeIds, ct);
-            await _attributePolicy.EnsureAllActiveAsync(attributeIds, ct);
             await _categoryPolicy.EnsureAttributesUniqueInTreeAsync(category, attributeIds, ct);
         }
 
@@ -173,8 +159,6 @@ public class CategoryDomainService
 
         foreach (var attrId in removed)
             await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute: null, add: false, attrId, ct);
-
-        await _uow.SaveChangesAsync(ct);
     }
 
     public async Task DeleteAsync(int categoryId, CancellationToken ct)
@@ -185,10 +169,7 @@ public class CategoryDomainService
         await _categoryPolicy.EnsureHasNoProductsAsync(categoryId, ct);
 
         _categories.Remove(category);
-        await _uow.SaveChangesAsync(ct);
     }
-
-    // ===== Приватные =====
 
     private async Task<Category> LoadOrThrowAsync(int categoryId, CancellationToken ct)
     {
@@ -201,38 +182,35 @@ public class CategoryDomainService
         return category;
     }
 
-    private async Task ApplyAttributeToSubtreeProductsAsync(
+    private Task ApplyAttributeToSubtreeProductsAsync(
         int categoryId,
-        CategoryAttribute? attribute,
+        CategoryAttribute attribute,
         bool add,
         CancellationToken ct)
     {
-        if (add && attribute is null)
+        if (attribute is null)
             throw new ArgumentNullException(nameof(attribute));
 
-        await ApplyAttributeToSubtreeProductsCoreAsync(
+        return ApplyAttributeToSubtreeProductsCoreAsync(
             categoryId,
             add,
-            attribute?.Id ?? 0,
-            attribute?.ValueType,
+            attribute.Id,
+            attribute.ValueType,
             ct);
     }
 
-    private async Task ApplyAttributeToSubtreeProductsAsync(
+    private Task ApplyAttributeToSubtreeProductsAsync(
         int categoryId,
         CategoryAttribute? attribute,
         bool add,
         int attributeId,
         CancellationToken ct)
     {
-        if (add && attribute is null)
-            throw new ArgumentNullException(nameof(attribute));
-
-        await ApplyAttributeToSubtreeProductsCoreAsync(
+        return ApplyAttributeToSubtreeProductsCoreAsync(
             categoryId,
             add,
             attributeId,
-            attribute?.ValueType,
+            valueType: null,
             ct);
     }
 
@@ -240,9 +218,12 @@ public class CategoryDomainService
         int categoryId,
         bool add,
         int attributeId,
-        ShopAPI.Domain.Attributes.ValueObjects.AttributeValueType? valueType,
+        AttributeValueType? valueType,
         CancellationToken ct)
     {
+        if (add && valueType is null)
+            throw new ArgumentNullException(nameof(valueType));
+
         var descendants = await _categories.GetDescendantsAsync(categoryId, ct);
 
         var categoryIds = new List<int> { categoryId };

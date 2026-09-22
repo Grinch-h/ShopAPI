@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ShopAPI.Application/ShopAPI.Application.csproj" />
     <Project Path="src/ShopAPI.Domain/ShopAPI.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">

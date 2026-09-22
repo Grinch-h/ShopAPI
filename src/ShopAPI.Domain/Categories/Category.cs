@@ -61,19 +61,43 @@ public class Category
 
     public void Rename(CategoryName name)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        if (name is null) throw new ArgumentNullException(nameof(name));
+        if (Name.Equals(name)) return;
+
+        Name = name;
     }
 
     public void SetImage(Image image)
     {
-        Image = image ?? throw new ArgumentNullException(nameof(image));
+        if (image is null) throw new ArgumentNullException(nameof(image));
+        if (Image is not null && Image.Equals(image)) return;
+
+        Image = image;
     }
 
-    public void RemoveImage() => Image = null;
+    public void RemoveImage()
+    {
+        if (Image is null) return;
 
-    public void Activate() => IsActive = true;
-    public void Deactivate() => IsActive = false;
-    public void Toggle() => IsActive = !IsActive;
+        Image = null;
+    }
+
+    public void Activate()
+    {
+        if (IsActive) return;
+        IsActive = true;
+    }
+
+    public void Deactivate()
+    {
+        if (!IsActive) return;
+        IsActive = false;
+    }
+
+    public void Toggle()
+    {
+        IsActive = !IsActive;
+    }
 
     // ===== Внутренние методы =====
 

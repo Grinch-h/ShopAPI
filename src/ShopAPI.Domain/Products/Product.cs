@@ -89,15 +89,26 @@ public class Product
 
     public void Rename(ProductName name)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        if (name is null) throw new ArgumentNullException(nameof(name));
+        if (Name.Equals(name)) return;
+
+        Name = name;
     }
 
     public void SetMainImage(Image image)
     {
-        MainImage = image ?? throw new ArgumentNullException(nameof(image));
+        if (image is null) throw new ArgumentNullException(nameof(image));
+        if (MainImage is not null && MainImage.Equals(image)) return;
+
+        MainImage = image;
     }
 
-    public void RemoveMainImage() => MainImage = null;
+    public void RemoveMainImage()
+    {
+        if (MainImage is null) return;
+
+        MainImage = null;
+    }
 
     public void AddAdditionalImage(Image image)
     {
@@ -141,6 +152,18 @@ public class Product
                 "Список содержит неизвестный id изображения",
                 "Product.UnknownImageId");
 
+        bool sameOrder = true;
+        for (int i = 0; i < orderedIds.Count; i++)
+        {
+            if (_additionalImages[i].Id != orderedIds[i])
+            {
+                sameOrder = false;
+                break;
+            }
+        }
+
+        if (sameOrder) return;
+
         _additionalImages.Clear();
         foreach (var id in orderedIds)
             _additionalImages.Add(map[id]);
@@ -150,14 +173,35 @@ public class Product
 
     public void SetDescription(ProductDescription description)
     {
-        Description = description ?? throw new ArgumentNullException(nameof(description));
+        if (description is null) throw new ArgumentNullException(nameof(description));
+        if (Description is not null && Description.Equals(description)) return;
+
+        Description = description;
     }
 
-    public void RemoveDescription() => Description = null;
+    public void RemoveDescription()
+    {
+        if (Description is null) return;
 
-    public void Activate() => IsActive = true;
-    public void Deactivate() => IsActive = false;
-    public void Toggle() => IsActive = !IsActive;
+        Description = null;
+    }
+
+    public void Activate()
+    {
+        if (IsActive) return;
+        IsActive = true;
+    }
+
+    public void Deactivate()
+    {
+        if (!IsActive) return;
+        IsActive = false;
+    }
+
+    public void Toggle()
+    {
+        IsActive = !IsActive;
+    }
 
     public void IncreaseQuantity(int amount)
     {
@@ -168,6 +212,11 @@ public class Product
             throw new DomainException(
                 "Увеличить количество можно только на положительное число",
                 "Quantity.InvalidIncrease");
+
+        if (Quantity.Value > int.MaxValue - amount)
+            throw new DomainException(
+                "Результат увеличения количества превышает максимально допустимое значение",
+                "Quantity.Overflow");
 
         Quantity = new Quantity(Quantity.Value + amount);
     }
@@ -190,9 +239,21 @@ public class Product
 
     // ===== Внутренние методы =====
 
-    internal void SetPrice(Money? price) => Price = price;
+    internal void SetPrice(Money? price)
+    {
+        if (Price is null && price is null) return;
+        if (Price is not null && price is not null && Price.Equals(price)) return;
 
-    internal void SetQuantity(Quantity? quantity) => Quantity = quantity;
+        Price = price;
+    }
+
+    internal void SetQuantity(Quantity? quantity)
+    {
+        if (Quantity is null && quantity is null) return;
+        if (Quantity is not null && quantity is not null && Quantity.Equals(quantity)) return;
+
+        Quantity = quantity;
+    }
 
     internal void SyncAttributeValues(IReadOnlyList<AttributeValueSyncItem> newItems)
     {
@@ -220,16 +281,27 @@ public class Product
             result.Add(value);
         }
 
-
         _attributeValues.Clear();
         _attributeValues.AddRange(result);
     }
 
-
     internal void EnsureAttributeValueExists(int attributeId, AttributeValueType valueType)
     {
-        if (_attributeValues.Any(v => v.AttributeId == attributeId))
+        if (valueType is null) throw new ArgumentNullException(nameof(valueType));
+        if (attributeId <= 0)
+            throw new DomainException("AttributeId должен быть положительным", "Product.InvalidAttributeId");
+
+        var existing = _attributeValues.FirstOrDefault(v => v.AttributeId == attributeId);
+
+        if (existing is not null)
+        {
+            if (existing.ValueType != valueType)
+                throw new DomainException(
+                    $"У продукта уже есть значение атрибута {attributeId} другого типа",
+                    "Product.AttributeValueTypeConflict");
+
             return;
+        }
 
         var value = AttributeValueFactory.Create(attributeId, valueType, null);
         _attributeValues.Add(value);

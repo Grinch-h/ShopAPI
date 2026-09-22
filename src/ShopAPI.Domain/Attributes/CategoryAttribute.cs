@@ -50,7 +50,20 @@ public class CategoryAttribute
 
     // ===== Публичные методы =====
 
-    public void Activate() => IsActive = true;
-    public void Deactivate() => IsActive = false;
-    public void Toggle() => IsActive = !IsActive;
+    public void Activate()
+    {
+        if (IsActive) return;
+        IsActive = true;
+    }
+
+    public void Deactivate()
+    {
+        if (!IsActive) return;
+        IsActive = false;
+    }
+
+    public void Toggle()
+    {
+        IsActive = !IsActive;
+    }
 }
