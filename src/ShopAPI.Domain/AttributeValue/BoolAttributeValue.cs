@@ -5,8 +5,11 @@ namespace ShopAPI.Domain.AttributeValue;
 
 public class BoolAttributeValue : AttributeBaseValue
 {
-    public bool? Value { get; }
+    public bool? Value { get; private set; }
+
     public override bool HasValue => Value.HasValue;
+
+    private BoolAttributeValue() { }
 
     public BoolAttributeValue(int attributeId, bool? value)
         : base(attributeId)

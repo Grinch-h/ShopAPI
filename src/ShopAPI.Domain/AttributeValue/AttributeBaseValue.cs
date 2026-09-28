@@ -5,10 +5,13 @@ namespace ShopAPI.Domain.AttributeValue;
 
 public abstract class AttributeBaseValue : IEquatable<AttributeBaseValue>
 {
-    public int AttributeId { get; }
+    public int Id { get; private set; }
+    public int AttributeId { get; private set; }
     public abstract AttributeValueType ValueType { get; }
     public abstract object? GetRawValue();
     public abstract bool HasValue { get; }
+
+    protected AttributeBaseValue() { }
 
     protected AttributeBaseValue(int attributeId)
     {

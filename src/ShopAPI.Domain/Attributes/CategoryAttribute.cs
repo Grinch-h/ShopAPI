@@ -11,6 +11,8 @@ public class CategoryAttribute
     public AttributeUnit? Unit { get; private set; }
     public bool IsActive { get; private set; } = true;
 
+    public uint RowVersion { get; private set; } 
+
     private CategoryAttribute()
     {
         Name = null!;

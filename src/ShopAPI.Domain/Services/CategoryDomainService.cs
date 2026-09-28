@@ -114,7 +114,7 @@ public class CategoryDomainService
         var attribute = await _attributes.GetByIdAsync(attributeId, ct)
             ?? throw new DomainException($"Атрибут {attributeId} не найден", "Attribute.NotFound");
 
-        await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute, add: true, ct);
+        await AddAttributeToSubtreeProductsAsync(categoryId, attributeId, attribute.ValueType, ct);
     }
 
     public async Task RemoveAttributeAsync(int categoryId, int attributeId, CancellationToken ct)
@@ -123,7 +123,7 @@ public class CategoryDomainService
 
         category.RemoveAttribute(attributeId);
 
-        await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute: null, add: false, attributeId, ct);
+        await RemoveAttributeFromSubtreeProductsAsync(categoryId, attributeId, ct);
     }
 
     public async Task SyncAttributesAsync(
@@ -150,15 +150,16 @@ public class CategoryDomainService
 
         category.SyncAttributes(attributeIds);
 
-        var addedAttributes = added.Count > 0
-            ? await _attributes.GetByIdsAsync(added, ct)
-            : Array.Empty<CategoryAttribute>();
+        if (added.Count > 0)
+        {
+            var addedAttributes = await _attributes.GetByIdsAsync(added, ct);
 
-        foreach (var attr in addedAttributes)
-            await ApplyAttributeToSubtreeProductsAsync(categoryId, attr, add: true, ct);
+            foreach (var attr in addedAttributes)
+                await AddAttributeToSubtreeProductsAsync(categoryId, attr.Id, attr.ValueType, ct);
+        }
 
         foreach (var attrId in removed)
-            await ApplyAttributeToSubtreeProductsAsync(categoryId, attribute: null, add: false, attrId, ct);
+            await RemoveAttributeFromSubtreeProductsAsync(categoryId, attrId, ct);
     }
 
     public async Task DeleteAsync(int categoryId, CancellationToken ct)
@@ -182,61 +183,35 @@ public class CategoryDomainService
         return category;
     }
 
-    private Task ApplyAttributeToSubtreeProductsAsync(
+    private async Task AddAttributeToSubtreeProductsAsync(
         int categoryId,
-        CategoryAttribute attribute,
-        bool add,
+        int attributeId,
+        AttributeValueType valueType,
         CancellationToken ct)
     {
-        if (attribute is null)
-            throw new ArgumentNullException(nameof(attribute));
-
-        return ApplyAttributeToSubtreeProductsCoreAsync(
-            categoryId,
-            add,
-            attribute.Id,
-            attribute.ValueType,
-            ct);
+        var categoryIds = await GetCategoryIdsWithDescendantsAsync(categoryId, ct);
+        await _products.AddEmptyAttributeValueToSubtreeAsync(categoryIds, attributeId, valueType, ct);
     }
 
-    private Task ApplyAttributeToSubtreeProductsAsync(
+    private async Task RemoveAttributeFromSubtreeProductsAsync(
         int categoryId,
-        CategoryAttribute? attribute,
-        bool add,
         int attributeId,
         CancellationToken ct)
     {
-        return ApplyAttributeToSubtreeProductsCoreAsync(
-            categoryId,
-            add,
-            attributeId,
-            valueType: null,
-            ct);
+        var categoryIds = await GetCategoryIdsWithDescendantsAsync(categoryId, ct);
+        await _products.RemoveAttributeValueFromSubtreeAsync(categoryIds, attributeId, ct);
     }
 
-    private async Task ApplyAttributeToSubtreeProductsCoreAsync(
+    private async Task<IReadOnlyList<int>> GetCategoryIdsWithDescendantsAsync(
         int categoryId,
-        bool add,
-        int attributeId,
-        AttributeValueType? valueType,
         CancellationToken ct)
     {
-        if (add && valueType is null)
-            throw new ArgumentNullException(nameof(valueType));
-
         var descendants = await _categories.GetDescendantsAsync(categoryId, ct);
 
-        var categoryIds = new List<int> { categoryId };
-        categoryIds.AddRange(descendants.Select(c => c.Id));
+        var categoryIds = new List<int>(descendants.Count + 1) { categoryId };
+        foreach (var descendant in descendants)
+            categoryIds.Add(descendant.Id);
 
-        var products = await _products.GetByCategoryIdsAsync(categoryIds, ct);
-
-        foreach (var product in products)
-        {
-            if (add)
-                product.EnsureAttributeValueExists(attributeId, valueType!);
-            else
-                product.RemoveAttributeValueIfExists(attributeId);
-        }
+        return categoryIds;
     }
 }

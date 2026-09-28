@@ -6,9 +6,11 @@ namespace ShopAPI.Domain.AttributeValue;
 
 public class DecimalAttributeValue : AttributeBaseValue
 {
-    public DecimalValue? Value { get; }
+    public DecimalValue? Value { get; private set; }
 
     public override bool HasValue => Value is not null;
+
+    private DecimalAttributeValue() { }
 
     public DecimalAttributeValue(int attributeId, DecimalValue? value)
         : base(attributeId)
@@ -17,7 +19,6 @@ public class DecimalAttributeValue : AttributeBaseValue
     }
 
     public override AttributeValueType ValueType => AttributeValueType.Decimal;
-
     public override object? GetRawValue() => Value?.Value;
 
     public override AttributeBaseValue UpdateValue(object? newValue)
@@ -28,9 +29,7 @@ public class DecimalAttributeValue : AttributeBaseValue
         if (newValue is decimal dec)
             return new DecimalAttributeValue(AttributeId, new DecimalValue(dec));
 
-        throw new DomainException(
-            "Новое значение должно быть числом",
-            "DecimalAttributeValue.InvalidType");
+        throw new DomainException("Новое значение должно быть числом", "DecimalAttributeValue.InvalidType");
     }
 
     public static DecimalAttributeValue Create(int attributeId, decimal? value)

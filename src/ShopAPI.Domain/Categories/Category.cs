@@ -11,12 +11,15 @@ public class Category
     public Image? Image { get; private set; }
     public bool IsActive { get; private set; } = true;
     public int? ParentCategoryId { get; private set; }
+    public uint RowVersion { get; private set; }
 
     private readonly List<int> _parentPath = new();
     public IReadOnlyList<int> ParentPath => _parentPath.AsReadOnly();
 
-    private readonly List<int> _attributeIds = new();
-    public IReadOnlyList<int> AttributeIds => _attributeIds.AsReadOnly();
+    private readonly List<CategoryAttributeLink> _attributeLinks = new();
+    public IReadOnlyList<int> AttributeIds => _attributeLinks.Select(l => l.AttributeId).ToList();
+
+    internal IReadOnlyList<CategoryAttributeLink> AttributeLinks => _attributeLinks.AsReadOnly();
 
     private Category()
     {
@@ -40,7 +43,8 @@ public class Category
             _parentPath.AddRange(parentPath);
 
         if (attributeIds is not null)
-            _attributeIds.AddRange(attributeIds);
+            foreach (var id in attributeIds)
+                _attributeLinks.Add(new CategoryAttributeLink(id));
     }
 
     internal static Category Create(
@@ -56,8 +60,6 @@ public class Category
 
         return new Category(categoryName, image, isActive, parentCategoryId, parentPath, attributeIds);
     }
-
-    // ===== Публичные методы =====
 
     public void Rename(CategoryName name)
     {
@@ -99,23 +101,24 @@ public class Category
         IsActive = !IsActive;
     }
 
-    // ===== Внутренние методы =====
-
     internal void AddAttribute(int attributeId)
     {
         if (attributeId <= 0)
             throw new DomainException("AttributeId должен быть положительным", "Category.InvalidAttributeId");
 
-        if (_attributeIds.Contains(attributeId))
+        if (_attributeLinks.Any(l => l.AttributeId == attributeId))
             throw new DomainException("Атрибут уже добавлен к категории", "Category.AttributeAlreadyExists");
 
-        _attributeIds.Add(attributeId);
+        _attributeLinks.Add(new CategoryAttributeLink(attributeId));
     }
 
     internal void RemoveAttribute(int attributeId)
     {
-        if (!_attributeIds.Remove(attributeId))
+        var link = _attributeLinks.FirstOrDefault(l => l.AttributeId == attributeId);
+        if (link is null)
             throw new DomainException("Атрибут не найден у категории", "Category.AttributeNotFound");
+
+        _attributeLinks.Remove(link);
     }
 
     internal void SyncAttributes(IReadOnlyList<int> newAttributeIds)
@@ -129,7 +132,8 @@ public class Category
         if (newAttributeIds.Distinct().Count() != newAttributeIds.Count)
             throw new DomainException("Список атрибутов содержит дубликаты", "Category.DuplicateAttributeSync");
 
-        _attributeIds.Clear();
-        _attributeIds.AddRange(newAttributeIds);
+        _attributeLinks.Clear();
+        foreach (var id in newAttributeIds)
+            _attributeLinks.Add(new CategoryAttributeLink(id));
     }
 }

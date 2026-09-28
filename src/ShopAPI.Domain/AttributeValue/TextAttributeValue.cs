@@ -6,8 +6,11 @@ namespace ShopAPI.Domain.AttributeValue;
 
 public class TextAttributeValue : AttributeBaseValue
 {
-    public StringValue? Value { get; }
+    public StringValue? Value { get; private set; }
+
     public override bool HasValue => Value is not null;
+
+    private TextAttributeValue() { }
 
     public TextAttributeValue(int attributeId, StringValue? value)
         : base(attributeId)

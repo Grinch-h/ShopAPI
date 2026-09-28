@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ShopAPI.Integration.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ShopAPI.Domain\ShopAPI.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ShopAPI.Application\ShopAPI.Application.csproj" />
+    <ProjectReference Include="..\..\src\ShopAPI.Infrastructure\ShopAPI.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

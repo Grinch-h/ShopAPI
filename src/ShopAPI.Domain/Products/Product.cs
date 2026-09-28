@@ -25,6 +25,8 @@ public class Product
     private readonly List<AttributeBaseValue> _attributeValues = new();
     public IReadOnlyList<AttributeBaseValue> AttributeValues => _attributeValues.AsReadOnly();
 
+    public uint RowVersion { get; private set; } 
+
     private Product()
     {
         Name = null!;
@@ -285,32 +287,6 @@ public class Product
         _attributeValues.AddRange(result);
     }
 
-    internal void EnsureAttributeValueExists(int attributeId, AttributeValueType valueType)
-    {
-        if (valueType is null) throw new ArgumentNullException(nameof(valueType));
-        if (attributeId <= 0)
-            throw new DomainException("AttributeId должен быть положительным", "Product.InvalidAttributeId");
-
-        var existing = _attributeValues.FirstOrDefault(v => v.AttributeId == attributeId);
-
-        if (existing is not null)
-        {
-            if (existing.ValueType != valueType)
-                throw new DomainException(
-                    $"У продукта уже есть значение атрибута {attributeId} другого типа",
-                    "Product.AttributeValueTypeConflict");
-
-            return;
-        }
-
-        var value = AttributeValueFactory.Create(attributeId, valueType, null);
-        _attributeValues.Add(value);
-    }
-
-    internal void RemoveAttributeValueIfExists(int attributeId)
-    {
-        _attributeValues.RemoveAll(v => v.AttributeId == attributeId);
-    }
 
     // ===== Приватные =====
 

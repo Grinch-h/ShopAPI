@@ -2,8 +2,11 @@
   <Folder Name="/src/">
     <Project Path="src/ShopAPI.Application/ShopAPI.Application.csproj" />
     <Project Path="src/ShopAPI.Domain/ShopAPI.Domain.csproj" />
+    <Project Path="src/ShopAPI.Infrastructure/ShopAPI.Infrastructure.csproj" />
+    <Project Path="src/ShopAPI.WebAPI/ShopAPI.WebAPI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShopAPI.Domain.Tests/ShopAPI.Domain.Tests.csproj" />
+    <Project Path="tests/ShopAPI.Integration.Tests/ShopAPI.Integration.Tests.csproj" />
   </Folder>
 </Solution>
