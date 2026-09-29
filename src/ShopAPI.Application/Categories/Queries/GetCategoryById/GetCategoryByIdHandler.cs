@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
@@ -10,13 +11,16 @@ public class GetCategoryByIdHandler
 {
     private readonly ICategoryRepository _categories;
     private readonly ICategoryAttributeRepository _attributes;
+    private readonly IImageUrlBuilder _imageUrlBuilder;
 
     public GetCategoryByIdHandler(
         ICategoryRepository categories,
-        ICategoryAttributeRepository attributes)
+        ICategoryAttributeRepository attributes,
+        IImageUrlBuilder imageUrlBuilder)
     {
         _categories = categories ?? throw new ArgumentNullException(nameof(categories));
         _attributes = attributes ?? throw new ArgumentNullException(nameof(attributes));
+        _imageUrlBuilder = imageUrlBuilder ?? throw new ArgumentNullException(nameof(imageUrlBuilder));
     }
 
     public async Task<CategoryDetailDto> Handle(
@@ -36,7 +40,9 @@ public class GetCategoryByIdHandler
         return new CategoryDetailDto(
             category.Id,
             category.Name.Value,
-            category.Image?.Value,
+            category.Image is not null
+                ? _imageUrlBuilder.BuildUrl(category.Image.Value)
+                : null,
             category.IsActive,
             category.ParentCategoryId,
             attributes,

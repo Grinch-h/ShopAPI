@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.AttributeValue;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Interfaces.Repositories;
@@ -12,15 +13,18 @@ public class GetProductByIdHandler
     private readonly IProductRepository _products;
     private readonly ICategoryRepository _categories;
     private readonly ICategoryAttributeRepository _attributes;
+    private readonly IImageUrlBuilder _imageUrlBuilder;
 
     public GetProductByIdHandler(
         IProductRepository products,
         ICategoryRepository categories,
-        ICategoryAttributeRepository attributes)
+        ICategoryAttributeRepository attributes,
+        IImageUrlBuilder imageUrlBuilder)
     {
         _products = products ?? throw new ArgumentNullException(nameof(products));
         _categories = categories ?? throw new ArgumentNullException(nameof(categories));
         _attributes = attributes ?? throw new ArgumentNullException(nameof(attributes));
+        _imageUrlBuilder = imageUrlBuilder ?? throw new ArgumentNullException(nameof(imageUrlBuilder));
     }
 
     public async Task<ProductDetailDto> Handle(
@@ -44,13 +48,18 @@ public class GetProductByIdHandler
 
         var images = product.AdditionalImages
             .OrderBy(i => i.Order)
-            .Select(i => new ProductImageDto(i.Id, i.Image.Value, i.Order))
+            .Select(i => new ProductImageDto(
+                i.Id,
+                _imageUrlBuilder.BuildUrl(i.Image.Value),
+                i.Order))
             .ToList();
 
         return new ProductDetailDto(
             product.Id,
             product.Name.Value,
-            product.MainImage?.Value,
+            product.MainImage is not null
+                ? _imageUrlBuilder.BuildUrl(product.MainImage.Value)
+                : null,
             product.Price?.Value,
             product.Price?.Currency,
             product.Quantity?.Value,

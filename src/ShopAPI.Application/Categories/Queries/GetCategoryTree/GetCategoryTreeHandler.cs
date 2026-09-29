@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -8,10 +9,14 @@ public class GetCategoryTreeHandler
     : IRequestHandler<GetCategoryTreeQuery, IReadOnlyList<CategoryTreeNodeDto>>
 {
     private readonly ICategoryRepository _categories;
+    private readonly IImageUrlBuilder _imageUrlBuilder;
 
-    public GetCategoryTreeHandler(ICategoryRepository categories)
+    public GetCategoryTreeHandler(
+        ICategoryRepository categories,
+        IImageUrlBuilder imageUrlBuilder)
     {
         _categories = categories ?? throw new ArgumentNullException(nameof(categories));
+        _imageUrlBuilder = imageUrlBuilder ?? throw new ArgumentNullException(nameof(imageUrlBuilder));
     }
 
     public async Task<IReadOnlyList<CategoryTreeNodeDto>> Handle(
@@ -29,7 +34,9 @@ public class GetCategoryTreeHandler
             {
                 Id = c.Id,
                 Name = c.Name.Value,
-                ImageUrl = c.Image?.Value,
+                ImageUrl = c.Image is not null
+                    ? _imageUrlBuilder.BuildUrl(c.Image.Value)
+                    : null,
                 IsActive = c.IsActive,
                 ParentCategoryId = c.ParentCategoryId,
                 AttributeIds = c.AttributeIds.ToList()

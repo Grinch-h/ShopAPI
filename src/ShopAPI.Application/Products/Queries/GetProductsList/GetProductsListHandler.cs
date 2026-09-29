@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared;
 
@@ -8,10 +9,14 @@ public class GetProductsListHandler
     : IRequestHandler<GetProductsListQuery, PagedResult<ProductListItemDto>>
 {
     private readonly IProductRepository _products;
+    private readonly IImageUrlBuilder _imageUrlBuilder;
 
-    public GetProductsListHandler(IProductRepository products)
+    public GetProductsListHandler(
+        IProductRepository products,
+        IImageUrlBuilder imageUrlBuilder)
     {
         _products = products ?? throw new ArgumentNullException(nameof(products));
+        _imageUrlBuilder = imageUrlBuilder ?? throw new ArgumentNullException(nameof(imageUrlBuilder));
     }
 
     public async Task<PagedResult<ProductListItemDto>> Handle(
@@ -30,7 +35,9 @@ public class GetProductsListHandler
             .Select(p => new ProductListItemDto(
                 p.Id,
                 p.Name.Value,
-                p.MainImage?.Value,
+                p.MainImage is not null
+                    ? _imageUrlBuilder.BuildUrl(p.MainImage.Value)
+                    : null,
                 p.Price?.Value,
                 p.Price?.Currency,
                 p.Quantity?.Value,
