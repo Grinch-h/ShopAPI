@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.AttributeValue;
 using ShopAPI.Domain.Categories;
@@ -69,7 +69,8 @@ public class GetProductByIdHandler
             category.Name.Value,
             images,
             attributeValues,
-            breadcrumbs);
+            breadcrumbs,
+            product.RowVersion);
     }
 
     private async Task<IReadOnlyDictionary<int, Category>> LoadAncestorsAsync(

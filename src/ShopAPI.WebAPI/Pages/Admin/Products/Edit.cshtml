@@ -1,0 +1,116 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = "Редактирование товара";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Index">Товары</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@(Model.Product?.Name ?? "Редактирование")</li>
+}
+
+<h1 class="h3 mb-4">Редактирование товара</h1>
+
+@if (Model.Product is null)
+{
+    <div class="alert alert-warning">Товар не найден.</div>
+    <a class="btn btn-link" asp-page="/Admin/Products/Index">К списку</a>
+}
+else
+{
+    <div class="text-muted small mb-3">
+        Id: @Model.Product.Id · Категория: @Model.Product.CategoryName
+        @if (Model.Product.Breadcrumbs.Count > 0)
+        {
+            <span> · @string.Join(" → ", Model.Product.Breadcrumbs.Select(b => b.Name))</span>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-transparent">Основные данные</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Basic" asp-route-id="@Model.Id">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="Basic.RowVersion" />
+
+                        <div class="mb-3">
+                            <label asp-for="Basic.Name" class="form-label">Имя</label>
+                            <input asp-for="Basic.Name" class="form-control" maxlength="45" autocomplete="off" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Basic.Description" class="form-label">Описание</label>
+                            <textarea asp-for="Basic.Description" class="form-control" rows="4" maxlength="2000"></textarea>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input asp-for="Basic.IsActive" class="form-check-input" />
+                            <label asp-for="Basic.IsActive" class="form-check-label">Активен</label>
+                        </div>
+
+                        <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.MainImageUploader" />
+
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            @if (Model.ShowPrice)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-transparent">Цена</div>
+                    <div class="card-body">
+                        <form method="post" asp-page-handler="Price" asp-route-id="@Model.Id">
+                            <input type="hidden" asp-for="Price.RowVersion" />
+                            <div class="row g-2 align-items-end">
+                                <div class="col-7">
+                                    <label asp-for="Price.Amount" class="form-label">Сумма</label>
+                                    <input asp-for="Price.Amount" class="form-control" inputmode="decimal" autocomplete="off" />
+                                </div>
+                                <div class="col-5">
+                                    <label asp-for="Price.Currency" class="form-label">Валюта</label>
+                                    <select asp-for="Price.Currency" class="form-select">
+                                        @foreach (var currency in new[] { "RUB", "KZT", "BYN", "USD", "EUR" })
+                                        {
+                                            <option value="@currency">@currency</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-text">Очистите поле, чтобы убрать цену (только в режиме витрины).</div>
+                            <button type="submit" class="btn btn-outline-primary mt-2">Сохранить цену</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (Model.ShowQuantity)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header bg-transparent">Количество</div>
+                    <div class="card-body">
+                        <form method="post" asp-page-handler="Quantity" asp-route-id="@Model.Id">
+                            <input type="hidden" asp-for="Quantity.RowVersion" />
+                            <div class="mb-2">
+                                <label asp-for="Quantity.Value" class="form-label">На складе</label>
+                                <input asp-for="Quantity.Value" class="form-control" inputmode="numeric" autocomplete="off" />
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary">Сохранить количество</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Products/Images" asp-route-id="@Model.Product.Id">Картинки</a>
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Products/AttributeValues" asp-route-id="@Model.Product.Id">Значения атрибутов</a>
+        <a class="btn btn-outline-danger" asp-page="/Admin/Products/Delete" asp-route-id="@Model.Product.Id">Удалить</a>
+    </div>
+}

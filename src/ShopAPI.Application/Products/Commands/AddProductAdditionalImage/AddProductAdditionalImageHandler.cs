@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
 using ShopAPI.Domain.Shared.ValueObjects;
@@ -28,7 +28,7 @@ public class AddProductAdditionalImageHandler
                 $"Продукт с id {request.ProductId} не найден",
                 "Product.NotFound");
 
-        product.AddAdditionalImage(new Image(request.ImageUrl));
+        product.AddAdditionalImage(new Image(request.ImageKey));
         await _uow.SaveChangesAsync(ct);
     }
 }

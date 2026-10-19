@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using ShopAPI.Application.Abstractions;
 using ShopAPI.Infrastructure.Options;
 
@@ -20,5 +20,19 @@ public class CdnImageUrlBuilder : IImageUrlBuilder
 
         var baseUrl = _options.BaseUrl.TrimEnd('/');
         return $"{baseUrl}/{key}";
+    }
+
+    public string ToKey(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return string.Empty;
+
+        var baseUrl = _options.BaseUrl.TrimEnd('/') + "/";
+
+        if (url.StartsWith(baseUrl, StringComparison.OrdinalIgnoreCase))
+            return url.Substring(baseUrl.Length);
+
+        // URL не начинается с базы CDN — возможно, это уже ключ.
+        return url;
     }
 }

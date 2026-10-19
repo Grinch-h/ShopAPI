@@ -1,0 +1,52 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Categories.EditModel
+@{
+    ViewData["Title"] = "Редактирование категории";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Categories/Index">Категории</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@(Model.Category?.Name ?? "Редактирование")</li>
+}
+
+<h1 class="h3 mb-4">Редактирование категории</h1>
+
+@if (Model.Category is null)
+{
+    <div class="alert alert-warning">Категория не найдена.</div>
+    <a class="btn btn-link" asp-page="/Admin/Categories/Index">К списку</a>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" class="col-lg-7" asp-route-id="@Model.Id">
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <input type="hidden" asp-for="Input.RowVersion" />
+
+                <div class="mb-3">
+                    <label asp-for="Input.Name" class="form-label">Имя</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="45" autocomplete="off" />
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Родительская категория</label>
+                    <input class="form-control" value="@Model.ParentDisplay" disabled />
+                    <div class="form-text">Смена родителя запрещена.</div>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input asp-for="Input.IsActive" class="form-check-input" />
+                    <label asp-for="Input.IsActive" class="form-check-label">Активна</label>
+                </div>
+
+                <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.ImageUploader" />
+
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a class="btn btn-link" asp-page="/Admin/Categories/Index">Отмена</a>
+            </form>
+        </div>
+    </div>
+}

@@ -1,0 +1,100 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Products.CreateModel
+@{
+    ViewData["Title"] = "Новый товар";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Index">Товары</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Создание</li>
+}
+
+<h1 class="h3 mb-4">Новый товар</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" class="col-lg-8">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Name" class="form-label">Имя</label>
+                <input asp-for="Input.Name" class="form-control" maxlength="45" autocomplete="off" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.CategoryId" class="form-label">Категория</label>
+                <select asp-for="Input.CategoryId" id="categorySelect" class="form-select">
+                    <option value="">— выберите —</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@(new string('—', Math.Max(category.Depth - 1, 0))) @category.Name</option>
+                    }
+                </select>
+                <div class="form-text">Товар можно добавить только в листовую категорию.</div>
+                <span asp-validation-for="Input.CategoryId" class="text-danger"></span>
+            </div>
+
+            <h2 class="section-title">Атрибуты категории</h2>
+            <div id="productAttributes"
+                 data-attributes="@Model.CategoryAttributesJson"
+                 data-initial="@Model.InitialValuesJson"></div>
+
+            @if (Model.ShowPrice)
+            {
+                <div class="row g-2 mb-3">
+                    <div class="col-8">
+                        <label asp-for="Input.PriceAmount" class="form-label">Цена</label>
+                        <input asp-for="Input.PriceAmount" class="form-control" inputmode="decimal" autocomplete="off" />
+                        <span asp-validation-for="Input.PriceAmount" class="text-danger"></span>
+                    </div>
+                    <div class="col-4">
+                        <label asp-for="Input.PriceCurrency" class="form-label">Валюта</label>
+                        <select asp-for="Input.PriceCurrency" class="form-select">
+                            @foreach (var currency in new[] { "RUB", "KZT", "BYN", "USD", "EUR" })
+                            {
+                                <option value="@currency">@currency</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+
+            @if (Model.ShowQuantity)
+            {
+                <div class="mb-3">
+                    <label asp-for="Input.Quantity" class="form-label">Количество</label>
+                    <input asp-for="Input.Quantity" class="form-control" inputmode="numeric" autocomplete="off" />
+                    <span asp-validation-for="Input.Quantity" class="text-danger"></span>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="Input.Description" class="form-label">Описание</label>
+                <textarea asp-for="Input.Description" class="form-control" rows="4" maxlength="2000"></textarea>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="Input.IsActive" class="form-check-input" />
+                <label asp-for="Input.IsActive" class="form-check-label">Активен</label>
+            </div>
+
+            <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.MainImageUploader" />
+
+            <div class="mb-3">
+                <label class="form-label">Дополнительные изображения</label>
+                <div id="additionalImages">
+                    <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.AdditionalImageUploader" />
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary"
+                        data-add-image="#additionalImages" data-max="10">
+                    Добавить изображение
+                </button>
+                <div class="form-text">До 10 штук.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Создать</button>
+            <a class="btn btn-link mt-3" asp-page="/Admin/Products/Index">Отмена</a>
+        </form>
+    </div>
+</div>

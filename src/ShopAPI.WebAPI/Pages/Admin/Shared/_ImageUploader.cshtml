@@ -1,0 +1,25 @@
+@model ShopAPI.WebAPI.Pages.Admin.ImageUploaderModel
+@{
+    var fieldId = Model.FieldName.Replace(".", "_").Replace("[", "_").Replace("]", "_");
+}
+
+<div class="mb-3 image-uploader"
+     data-upload-url="/Admin/Endpoints/UploadImage"
+     data-current-url="@Model.CurrentUrl">
+    <label class="form-label" for="@(fieldId)_file">@Model.Label</label>
+
+    <input type="hidden" name="@Model.FieldName" value="@Model.CurrentKey" class="image-uploader-key" />
+
+    <div class="input-group">
+        <input id="@(fieldId)_file" type="file" class="form-control image-uploader-input"
+               accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+        <button type="button" class="btn btn-outline-secondary image-uploader-clear">Убрать</button>
+    </div>
+
+    <div class="form-text">JPG или PNG, до 10 МБ.</div>
+    <div class="image-uploader-error text-danger small mt-1"></div>
+
+    <div class="image-uploader-preview mt-2" hidden>
+        <img src="" alt="Превью" class="thumb thumb--lg" />
+    </div>
+</div>

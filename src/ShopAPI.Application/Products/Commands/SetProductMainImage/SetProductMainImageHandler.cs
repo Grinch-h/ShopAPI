@@ -1,4 +1,5 @@
-﻿using MediatR;
+using MediatR;
+using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
 using ShopAPI.Domain.Shared.ValueObjects;
@@ -9,13 +10,16 @@ public class SetProductMainImageHandler
     : IRequestHandler<SetProductMainImageCommand>
 {
     private readonly IProductRepository _products;
+    private readonly IImageStorage _imageStorage;
     private readonly IUnitOfWork _uow;
 
     public SetProductMainImageHandler(
         IProductRepository products,
+        IImageStorage imageStorage,
         IUnitOfWork uow)
     {
         _products = products ?? throw new ArgumentNullException(nameof(products));
+        _imageStorage = imageStorage ?? throw new ArgumentNullException(nameof(imageStorage));
         _uow = uow ?? throw new ArgumentNullException(nameof(uow));
     }
 
@@ -28,11 +32,17 @@ public class SetProductMainImageHandler
                 $"Продукт с id {request.ProductId} не найден",
                 "Product.NotFound");
 
-        if (request.ImageUrl is null)
+        var previousKey = product.MainImage?.Value;
+
+        if (request.ImageKey is null)
             product.RemoveMainImage();
         else
-            product.SetMainImage(new Image(request.ImageUrl));
+            product.SetMainImage(new Image(request.ImageKey));
 
         await _uow.SaveChangesAsync(ct);
+
+        // Старый файл удаляем только после успешного сохранения (п. 1.6 ТЗ).
+        if (previousKey is not null && previousKey != product.MainImage?.Value)
+            await _imageStorage.DeleteAsync(previousKey, ct);
     }
 }

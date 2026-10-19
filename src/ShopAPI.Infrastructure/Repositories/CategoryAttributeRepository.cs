@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ShopAPI.Domain.Attributes;
 using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Interfaces.Repositories;
@@ -46,6 +46,13 @@ public class CategoryAttributeRepository : ICategoryAttributeRepository
 
         return await _context.CategoryAttributes
             .AnyAsync(a => a.Name.Value == attributeName.Value, ct);
+    }
+
+    public async Task<IReadOnlyList<CategoryAttribute>> GetAllAsync(CancellationToken ct)
+    {
+        return await _context.CategoryAttributes
+            .OrderBy(a => a.Name.Value)
+            .ToListAsync(ct);
     }
 
     public async Task<PagedResult<CategoryAttribute>> GetPagedAsync(

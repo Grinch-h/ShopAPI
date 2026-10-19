@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using ShopAPI.Domain.Interfaces.Repositories;
@@ -18,9 +18,30 @@ public class UnitOfWork : IUnitOfWork
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
+    public void SetOriginalRowVersion<TEntity>(TEntity entity, uint rowVersion) where TEntity : class
+    {
+        _context.Entry(entity).Property("RowVersion").OriginalValue = rowVersion;
+    }
+
     public async Task<int> SaveChangesAsync(CancellationToken ct)
     {
-        return await _context.SaveChangesAsync(ct);
+        try
+        {
+            return await _context.SaveChangesAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            // Единая точка трансляции ошибок БД: работает и для API, и для Razor Pages,
+            // поэтому ConflictException из DbUpdateConcurrencyException доходит до формы.
+            // Если транслятор вернул тот же экземпляр (например, 40001) — пробрасываем
+            // исходное исключение, чтобы retry-цикл ниже увидел PostgresException.
+            var translated = PostgresExceptionTranslator.Translate(ex);
+
+            if (!ReferenceEquals(translated, ex))
+                throw translated;
+
+            throw;
+        }
     }
 
     public async Task ExecuteInSerializableTransactionAsync(

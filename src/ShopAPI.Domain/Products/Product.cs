@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.AttributeValue;
 using ShopAPI.Domain.Products.ValueObjects;
 using ShopAPI.Domain.Shared.Exceptions;
@@ -267,7 +267,10 @@ public class Product
                 "Product.DuplicateAttributeValueSync");
 
         var existingById = _attributeValues.ToDictionary(v => v.AttributeId);
-        var result = new List<AttributeBaseValue>(newItems.Count);
+
+        // Проход 1 — валидация. Создаём целевые значения фабрикой, ничего не меняя:
+        // если очередное значение некорректно, состояние агрегата останется прежним.
+        var target = new List<AttributeBaseValue>(newItems.Count);
 
         foreach (var item in newItems)
         {
@@ -279,12 +282,26 @@ public class Product
                     "Product.AttributeValueTypeChange");
             }
 
-            var value = AttributeValueFactory.Create(item.AttributeId, item.ValueType, item.Value);
-            result.Add(value);
+            target.Add(AttributeValueFactory.Create(item.AttributeId, item.ValueType, item.Value));
         }
 
-        _attributeValues.Clear();
-        _attributeValues.AddRange(result);
+        // Проход 2 — применение.
+        // Существующие значения обновляются на месте (Id сохраняется) → EF Core сделает UPDATE.
+        // Удалять и вставлять строку с той же парой (product_id, attribute_id) в одном
+        // SaveChanges нельзя: порядок команд не гарантирован, а уникальный индекс
+        // ux_attribute_values_product_attribute сработает даже без реальных изменений.
+        foreach (var newValue in target)
+        {
+            if (existingById.TryGetValue(newValue.AttributeId, out var existing))
+                existing.CopyValueFrom(newValue);
+            else
+                _attributeValues.Add(newValue);
+        }
+
+        var targetIds = newItems.Select(x => x.AttributeId).ToHashSet();
+
+        // Всё, чего нет в целевом состоянии, удаляем (DELETE только для отсутствующих).
+        _attributeValues.RemoveAll(v => !targetIds.Contains(v.AttributeId));
     }
 
 

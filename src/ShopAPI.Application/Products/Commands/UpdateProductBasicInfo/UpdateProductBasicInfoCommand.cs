@@ -1,10 +1,11 @@
-﻿using MediatR;
+using MediatR;
 
 namespace ShopAPI.Application.Products.Commands.UpdateProductBasicInfo;
 
 public record UpdateProductBasicInfoCommand(
     int ProductId,
     string Name,
-    string? MainImageUrl,
+    string? MainImageKey,
     string? Description,
-    bool IsActive) : IRequest;
+    bool IsActive,
+    uint RowVersion) : IRequest;

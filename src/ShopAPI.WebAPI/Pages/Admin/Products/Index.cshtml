@@ -1,0 +1,155 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Products.IndexModel
+@{
+    ViewData["Title"] = "Товары";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item active" aria-current="page">Товары</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Товары</h1>
+    <a class="btn btn-primary" asp-page="/Admin/Products/Create">Создать товар</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">Категория</label>
+        <select name="categoryId" class="form-select">
+            <option value="">Все категории</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">
+                    @(new string('—', Math.Max(category.Depth - 1, 0))) @category.Name
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Поиск</label>
+        <input name="search" value="@Model.Search" class="form-control" placeholder="Название товара" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">Активность</label>
+        <select name="active" class="form-select">
+            <option value="" selected="@(Model.IsActive is null ? "selected" : null)">Все</option>
+            <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Активные</option>
+            <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Выключенные</option>
+        </select>
+    </div>
+
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-secondary">Применить</button>
+        <a class="btn btn-link" asp-page="/Admin/Products/Index">Сбросить</a>
+    </div>
+</form>
+
+@if (Model.TotalCount == 0)
+{
+    <div class="alert alert-info">Товаров не найдено.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead>
+            <tr>
+                <th scope="col" class="col-id">Id</th>
+                <th scope="col">Товар</th>
+                <th scope="col">Цена</th>
+                <th scope="col">Кол-во</th>
+                <th scope="col">Категория</th>
+                <th scope="col">Статус</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                var categoryName = Model.CategoryNames.TryGetValue(item.CategoryId, out var name)
+                    ? name
+                    : $"#{item.CategoryId}";
+
+                <tr>
+                    <td class="text-muted">@item.Id</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrWhiteSpace(item.MainImageUrl))
+                            {
+                                <img src="@item.MainImageUrl" alt="@item.Name" class="thumb" />
+                            }
+                            else
+                            {
+                                <span class="thumb-placeholder"></span>
+                            }
+                            <span>@item.Name</span>
+                        </div>
+                    </td>
+                    <td>@(item.PriceValue is null ? "—" : $"{item.PriceValue:0.00} {item.PriceCurrency}")</td>
+                    <td>@(item.Quantity?.ToString() ?? "—")</td>
+                    <td class="text-muted">@categoryName</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge bg-success">Активен</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Выключен</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a class="btn btn-outline-secondary"
+                               asp-page="/Admin/Products/Edit" asp-route-id="@item.Id">Изменить</a>
+                            <a class="btn btn-outline-secondary"
+                               asp-page="/Admin/Products/Images" asp-route-id="@item.Id">Картинки</a>
+                            <a class="btn btn-outline-secondary"
+                               asp-page="/Admin/Products/AttributeValues" asp-route-id="@item.Id">Атрибуты</a>
+                            <a class="btn btn-outline-danger"
+                               asp-page="/Admin/Products/Delete" asp-route-id="@item.Id">Удалить</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="text-muted small">
+            Всего: @Model.TotalCount. Страница @Model.PageNumber из @Math.Max(Model.TotalPages, 1).
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Страницы">
+                <ul class="pagination mb-0">
+                    <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : null)">
+                        <a class="page-link" asp-page="/Admin/Products/Index"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-search="@Model.Search"
+                           asp-route-active="@Model.IsActive" asp-route-p="@(Model.PageNumber - 1)">Назад</a>
+                    </li>
+
+                    @for (var number = 1; number <= Model.TotalPages; number++)
+                    {
+                        <li class="page-item @(number == Model.PageNumber ? "active" : null)">
+                            <a class="page-link" asp-page="/Admin/Products/Index"
+                               asp-route-categoryId="@Model.CategoryId" asp-route-search="@Model.Search"
+                               asp-route-active="@Model.IsActive" asp-route-p="@number">@number</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : null)">
+                        <a class="page-link" asp-page="/Admin/Products/Index"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-search="@Model.Search"
+                           asp-route-active="@Model.IsActive" asp-route-p="@(Model.PageNumber + 1)">Вперёд</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}

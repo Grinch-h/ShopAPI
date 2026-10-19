@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Interfaces.Repositories;
+using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Products;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -61,12 +61,12 @@ public class AttributePolicy
     {
         if (await _categories.HasAttributeAsync(attributeId, ct))
             throw new DomainException(
-                $"Атрибут {attributeId} используется в категориях и не может быть удалён",
+                "Нельзя удалить атрибут: он используется в категориях",
                 "Attribute.UsedInCategories");
 
         if (await _products.HasAttributeValueAsync(attributeId, ct))
             throw new DomainException(
-                $"Атрибут {attributeId} имеет значения у товаров и не может быть удалён",
+                "Нельзя удалить атрибут: у товаров есть значения по нему",
                 "Attribute.HasProductValues");
     }
 

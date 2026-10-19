@@ -1,4 +1,4 @@
-﻿namespace ShopAPI.Application.Products.Queries.GetProductById;
+namespace ShopAPI.Application.Products.Queries.GetProductById;
 
 public record ProductBreadcrumbDto(int Id, string Name);
 
@@ -27,4 +27,5 @@ public record ProductDetailDto(
     string CategoryName,
     IReadOnlyList<ProductImageDto> AdditionalImages,
     IReadOnlyList<ProductAttributeValueDto> AttributeValues,
-    IReadOnlyList<ProductBreadcrumbDto> Breadcrumbs);
+    IReadOnlyList<ProductBreadcrumbDto> Breadcrumbs,
+    uint RowVersion);

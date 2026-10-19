@@ -1,17 +1,30 @@
 services:
-  silo:
-    image: docker.io/pgsty/silo:latest
-    container_name: shopapi-silo
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
+  minio:
+    image: pgsty/silo:latest
+    container_name: shopapi-minio
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: silo-admin
-      MINIO_ROOT_PASSWORD: change-me-long-password
+      MINIO_ROOT_USER: 197IprgBLOhrDo2Q37Ty
+      MINIO_ROOT_PASSWORD: 6t9DJmh4yNeCMazIDGg592yrRI5B8RoWXIm5WDmp
     volumes:
-      - silo-data:/data
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+  minio-init:
+    image: pgsty/silo:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      /usr/bin/mc alias set myminio http://minio:9000 197IprgBLOhrDo2Q37Ty 6t9DJmh4yNeCMazIDGg592yrRI5B8RoWXIm5WDmp;
+      /usr/bin/mc mb myminio/images || true;
+      /usr/bin/mc anonymous set download myminio/images;
+      exit 0;
+      "
 
 volumes:
-  silo-data:
+  minio_data:

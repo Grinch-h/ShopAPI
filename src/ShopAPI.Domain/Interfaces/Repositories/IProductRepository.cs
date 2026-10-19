@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Products;
 using ShopAPI.Domain.Shared;
 
@@ -18,6 +18,8 @@ public interface IProductRepository
         int pageSize,
         CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
+
+    void Remove(Product product);
 
     Task AddEmptyAttributeValueToSubtreeAsync(
         IReadOnlyList<int> categoryIds,

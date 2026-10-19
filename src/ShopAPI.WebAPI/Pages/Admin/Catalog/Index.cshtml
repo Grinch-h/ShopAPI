@@ -1,0 +1,158 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Catalog.IndexModel
+@{
+    ViewData["Title"] = Model.Current?.Name ?? "Каталог";
+}
+
+@section Breadcrumbs {
+    @if (Model.CategoryId is null)
+    {
+        <li class="active">Каталог</li>
+    }
+    else
+    {
+        <li><a asp-page="/Admin/Catalog/Index">Каталог</a></li>
+
+        @foreach (var crumb in Model.Trail)
+        {
+            <li><a asp-page="/Admin/Catalog/Index" asp-route-id="@crumb.Id">@crumb.Name</a></li>
+        }
+
+        <li class="active">@Model.Current?.Name</li>
+    }
+}
+
+<div class="page-head">
+    <div>
+        @if (Model.Current is null)
+        {
+            <h1 class="page-title">Каталог</h1>
+            <p class="page-sub">Выберите категорию, чтобы перейти внутрь</p>
+        }
+        else
+        {
+            <h1 class="page-title">@Model.Current.Name</h1>
+            <p class="page-sub">
+                @if (Model.HasChildren)
+                {
+                    <text>@Model.Items.Count подкатегорий</text>
+                }
+                else
+                {
+                    <text>Товаров: @Model.TotalProducts</text>
+                }
+            </p>
+        }
+    </div>
+
+    <div class="d-flex gap-2">
+        @if (Model.CategoryId is not null)
+        {
+            <a class="btn btn-outline-secondary"
+               asp-page="/Admin/Catalog/Index"
+               asp-route-id="@(Model.Trail.Count > 0 ? Model.Trail[^1].Id : (int?)null)">На уровень выше</a>
+        }
+        <a class="btn btn-primary" asp-page="/Admin/Categories/Create">Создать категорию</a>
+    </div>
+</div>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+@if (Model.Items.Count > 0)
+{
+    <div class="catalog-grid">
+        @foreach (var item in Model.Items)
+        {
+            <a class="catalog-card" asp-page="/Admin/Catalog/Index" asp-route-id="@item.Id">
+                <div class="catalog-card__media">
+                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="@item.Name" />
+                    }
+                    else
+                    {
+                        <span>@item.Name.Substring(0, 1).ToUpperInvariant()</span>
+                    }
+                </div>
+                <div class="catalog-card__body">
+                    <div class="catalog-card__title">@item.Name</div>
+                    <div class="catalog-card__meta">
+                        @if (item.Children.Count > 0)
+                        {
+                            <text>@item.Children.Count подкат.</text>
+                        }
+                        else
+                        {
+                            <text>листовая</text>
+                        }
+                        @if (!item.IsActive)
+                        {
+                            <text> · выключена</text>
+                        }
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+}
+else if (Model.Current is not null)
+{
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty">
+            <strong>Здесь пока пусто</strong>
+            У категории «@Model.Current.Name» нет ни подкатегорий, ни товаров.
+        </div>
+    }
+    else
+    {
+        <h2 class="section-title">Товары</h2>
+
+        <div class="catalog-grid">
+            @foreach (var product in Model.Products)
+            {
+                <a class="catalog-card" asp-page="/Admin/Products/Edit" asp-route-id="@product.Id">
+                    <div class="catalog-card__media">
+                        @if (!string.IsNullOrWhiteSpace(product.MainImageUrl))
+                        {
+                            <img src="@product.MainImageUrl" alt="@product.Name" />
+                        }
+                        else
+                        {
+                            <span>@product.Name.Substring(0, 1).ToUpperInvariant()</span>
+                        }
+                    </div>
+                    <div class="catalog-card__body">
+                        <div class="catalog-card__title">@product.Name</div>
+                        <div class="catalog-card__meta">
+                            @(product.PriceValue is null ? "цена не задана" : $"{product.PriceValue:0.##} {product.PriceCurrency}")
+                            @if (product.Quantity is not null)
+                            {
+                                <text> · @product.Quantity шт.</text>
+                            }
+                            @if (!product.IsActive)
+                            {
+                                <text> · выключен</text>
+                            }
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+
+        @if (Model.TotalProducts > Model.Products.Count)
+        {
+            <p class="page-sub mt-3">
+                Показаны первые @Model.Products.Count из @Model.TotalProducts —
+                <a asp-page="/Admin/Products/Index" asp-route-categoryId="@Model.Current.Id">все товары категории</a>.
+            </p>
+        }
+    }
+}
+else
+{
+    <div class="empty">
+        <strong>Каталог пуст</strong>
+        Создайте первую категорию, чтобы наполнять каталог.
+    </div>
+}

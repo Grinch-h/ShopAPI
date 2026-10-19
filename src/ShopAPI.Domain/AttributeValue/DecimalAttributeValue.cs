@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.AttributeValue.ValueObjects;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -21,15 +21,14 @@ public class DecimalAttributeValue : AttributeBaseValue
     public override AttributeValueType ValueType => AttributeValueType.Decimal;
     public override object? GetRawValue() => Value?.Value;
 
-    public override AttributeBaseValue UpdateValue(object? newValue)
+    internal override void CopyValueFrom(AttributeBaseValue source)
     {
-        if (newValue is null)
-            return new DecimalAttributeValue(AttributeId, null);
+        if (source is not DecimalAttributeValue decimalValue)
+            throw new DomainException(
+                $"Нельзя скопировать значение типа {source.ValueType.Value} в числовое",
+                "DecimalAttributeValue.TypeMismatch");
 
-        if (newValue is decimal dec)
-            return new DecimalAttributeValue(AttributeId, new DecimalValue(dec));
-
-        throw new DomainException("Новое значение должно быть числом", "DecimalAttributeValue.InvalidType");
+        Value = decimalValue.Value;
     }
 
     public static DecimalAttributeValue Create(int attributeId, decimal? value)

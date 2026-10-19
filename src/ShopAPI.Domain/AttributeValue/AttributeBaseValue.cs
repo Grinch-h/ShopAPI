@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Shared.Exceptions;
 
 namespace ShopAPI.Domain.AttributeValue;
@@ -23,7 +23,13 @@ public abstract class AttributeBaseValue : IEquatable<AttributeBaseValue>
         AttributeId = attributeId;
     }
 
-    public abstract AttributeBaseValue UpdateValue(object? newValue);
+    /// <summary>
+    /// Копирует значение из другого экземпляра того же типа, сохраняя Id текущего.
+    /// Нужно для точечного обновления значений товара: если заменить экземпляр в коллекции,
+    /// EF Core удалит строку и вставит новую с той же парой (ProductId, AttributeId),
+    /// что может нарушить ux_attribute_values_product_attribute.
+    /// </summary>
+    internal abstract void CopyValueFrom(AttributeBaseValue source);
 
     public abstract bool Equals(AttributeBaseValue? other);
 

@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes;
+using ShopAPI.Domain.Attributes;
 using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Categories.ValueObjects;
@@ -47,7 +47,7 @@ public class CategoryDomainService
         if (parentCategoryId is not null)
         {
             await _categoryPolicy.EnsureExistsAsync(parentCategoryId.Value, ct);
-            await _categoryPolicy.EnsureHasNoProductsAsync(parentCategoryId.Value, ct);
+            await _categoryPolicy.EnsureParentHasNoProductsAsync(parentCategoryId.Value, ct);
             await _categoryPolicy.EnsureDepthAllowedAsync(parentCategoryId, ct);
 
             var parent = await _categories.GetByIdAsync(parentCategoryId.Value, ct)
@@ -166,8 +166,7 @@ public class CategoryDomainService
     {
         var category = await LoadOrThrowAsync(categoryId, ct);
 
-        await _categoryPolicy.EnsureHasNoChildrenAsync(categoryId, ct);
-        await _categoryPolicy.EnsureHasNoProductsAsync(categoryId, ct);
+        await _categoryPolicy.EnsureCategoryIsEmptyAsync(categoryId, ct);
 
         _categories.Remove(category);
     }

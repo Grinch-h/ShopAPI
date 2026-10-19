@@ -52,6 +52,10 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
+# ===== Local secrets =====
+# Строка подключения и ключи S3 лежат только здесь, в репозиторий не попадают.
+appsettings.Development.json
+
 # ===== User-specific =====
 *.tmp
 *.log

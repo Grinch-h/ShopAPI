@@ -1,0 +1,68 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Attributes.CreateModel
+@{
+    ViewData["Title"] = "Новый атрибут";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Attributes/Index">Атрибуты</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Создание</li>
+}
+
+<h1 class="h3 mb-4">Новый атрибут</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" class="col-lg-6">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Name" class="form-label">Имя</label>
+                <input asp-for="Input.Name" class="form-control" maxlength="45" autocomplete="off" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ValueType" class="form-label">Тип значения</label>
+                <select asp-for="Input.ValueType" class="form-select" id="valueType">
+                    <option value="Text">Текст</option>
+                    <option value="Decimal">Число</option>
+                    <option value="Bool">Логическое (да/нет)</option>
+                </select>
+                <span asp-validation-for="Input.ValueType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3" id="unitBlock">
+                <label asp-for="Input.Unit" class="form-label">Единица измерения</label>
+                <input asp-for="Input.Unit" class="form-control" maxlength="25" autocomplete="off" />
+                <div class="form-text">Только для числовых атрибутов, например «кг» или «мм».</div>
+                <span asp-validation-for="Input.Unit" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Создать</button>
+            <a class="btn btn-link" asp-page="/Admin/Attributes/Index">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('valueType');
+            const unitBlock = document.getElementById('unitBlock');
+            const unitInput = unitBlock.querySelector('input');
+
+            function syncUnitVisibility() {
+                const isDecimal = typeSelect.value === 'Decimal';
+                unitBlock.style.display = isDecimal ? '' : 'none';
+
+                if (!isDecimal) {
+                    unitInput.value = '';
+                }
+            }
+
+            typeSelect.addEventListener('change', syncUnitVisibility);
+            syncUnitVisibility();
+        })();
+    </script>
+}

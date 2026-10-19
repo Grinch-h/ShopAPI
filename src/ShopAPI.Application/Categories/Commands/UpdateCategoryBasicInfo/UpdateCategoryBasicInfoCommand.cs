@@ -1,9 +1,10 @@
-﻿using MediatR;
+using MediatR;
 
 namespace ShopAPI.Application.Categories.Commands.UpdateCategoryBasicInfo;
 
 public record UpdateCategoryBasicInfoCommand(
     int CategoryId,
     string Name,
-    string? ImageUrl,
-    bool IsActive) : IRequest;
+    string? ImageKey,
+    bool IsActive,
+    uint RowVersion) : IRequest;

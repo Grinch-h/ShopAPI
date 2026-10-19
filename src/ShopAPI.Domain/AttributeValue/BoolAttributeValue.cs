@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.Shared.Exceptions;
 
 namespace ShopAPI.Domain.AttributeValue;
@@ -20,15 +20,14 @@ public class BoolAttributeValue : AttributeBaseValue
     public override AttributeValueType ValueType => AttributeValueType.Bool;
     public override object? GetRawValue() => Value;
 
-    public override AttributeBaseValue UpdateValue(object? newValue)
+    internal override void CopyValueFrom(AttributeBaseValue source)
     {
-        if (newValue is null)
-            return new BoolAttributeValue(AttributeId, null);
+        if (source is not BoolAttributeValue boolValue)
+            throw new DomainException(
+                $"Нельзя скопировать значение типа {source.ValueType.Value} в булево",
+                "BoolAttributeValue.TypeMismatch");
 
-        if (newValue is not bool b)
-            throw new DomainException("Новое значение должно быть булевым", "BoolAttributeValue.InvalidType");
-
-        return new BoolAttributeValue(AttributeId, b);
+        Value = boolValue.Value;
     }
 
     public static BoolAttributeValue Create(int attributeId, bool? value)

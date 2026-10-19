@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -21,9 +21,10 @@ public static class PostgresExceptionTranslator
             {
                 "23505" => TranslateUniqueViolation(pg),
                 "23503" => TranslateForeignKeyViolation(pg),
-                "40001" => new TechnicalException(
-                    "Не удалось выполнить операцию из-за параллельного изменения. Попробуйте ещё раз.",
-                    "Common.ConcurrencyConflict"),
+                // 40001 (serialization_failure) намеренно НЕ транслируется:
+                // UnitOfWork.ExecuteInSerializableTransactionAsync должен увидеть
+                // исходный PostgresException, чтобы сработал retry. Если перевести
+                // его здесь, проверка IsSerializationFailure перестанет срабатывать.
                 _ => exception
             };
         }

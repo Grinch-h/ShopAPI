@@ -1,0 +1,80 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Categories.CreateModel
+@{
+    ViewData["Title"] = "Новая категория";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Categories/Index">Категории</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Создание</li>
+}
+
+<h1 class="h3 mb-4">Новая категория</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" class="col-lg-7">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Name" class="form-label">Имя</label>
+                <input asp-for="Input.Name" class="form-control" maxlength="45" autocomplete="off" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ParentCategoryId" class="form-label">Родительская категория</label>
+                <select asp-for="Input.ParentCategoryId" class="form-select" id="parentCategory">
+                    <option value="">— Корневая —</option>
+                    @foreach (var parent in Model.Parents)
+                    {
+                        <option value="@parent.Id">@(new string('—', Math.Max(parent.Depth - 1, 0))) @parent.Name</option>
+                    }
+                </select>
+                <div class="form-text">
+                    Любая категория не глубже 9-го уровня. Если у выбранной категории есть товары,
+                    создать подкатегорию не получится — это проверит домен.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.AttributeIds" class="form-label">Атрибуты</label>
+
+                @if (Model.Attributes.Count == 0)
+                {
+                    <div class="alert alert-warning py-2 mb-0">
+                        Атрибутов пока нет — сначала создайте их в разделе «Атрибуты».
+                    </div>
+                }
+                else
+                {
+                    <select asp-for="Input.AttributeIds" id="attributeIds" class="form-select" multiple size="8"
+                            data-inherited-map="@Model.InheritedByParentJson">
+                        @foreach (var attr in Model.Attributes)
+                        {
+                            var suffix = attr.ValueType
+                                         + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}")
+                                         + (attr.IsActive ? string.Empty : " (выключен)");
+                            <option value="@attr.Id">@attr.Name — @suffix</option>
+                        }
+                    </select>
+                    <div class="form-text">
+                        Атрибуты, унаследованные от выбранного родителя, недоступны — их нельзя дублировать в ветке.
+                    </div>
+                }
+
+                <span asp-validation-for="Input.AttributeIds" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="Input.IsActive" class="form-check-input" />
+                <label asp-for="Input.IsActive" class="form-check-label">Активна</label>
+            </div>
+
+            <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.ImageUploader" />
+
+            <button type="submit" class="btn btn-primary">Создать</button>
+            <a class="btn btn-link" asp-page="/Admin/Categories/Index">Отмена</a>
+        </form>
+    </div>
+</div>

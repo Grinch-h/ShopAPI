@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ShopAPI.Domain.Shared.Exceptions;
 using ShopAPI.Infrastructure.Persistence;
@@ -32,9 +32,60 @@ public class ExceptionHandlingMiddleware
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
+        // Такие ошибки возникают до биндинга модели (например, превышен лимит тела запроса).
+        // Отдаём JSON, иначе fetch на /Admin/UploadImage получит HTML-редирект на /error.
+        if (exception is BadHttpRequestException badRequest)
+        {
+            var statusCode = badRequest.StatusCode == 0
+                ? StatusCodes.Status400BadRequest
+                : badRequest.StatusCode;
+
+            _logger.LogWarning(badRequest,
+                "Некорректный запрос {Path} со статусом {StatusCode}",
+                context.Request.Path, statusCode);
+
+            await WriteJsonErrorAsync(
+                context,
+                statusCode,
+                "Common.BadRequest",
+                statusCode == StatusCodes.Status413PayloadTooLarge
+                    ? "Файл слишком большой"
+                    : "Некорректный запрос");
+
+            return;
+        }
+
+        var isApi = context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
+
+        if (isApi)
+            await HandleApiExceptionAsync(context, exception);
+        else
+            HandleWebException(context, exception);
+    }
+
+    private static async Task WriteJsonErrorAsync(
+        HttpContext context,
+        int statusCode,
+        string errorCode,
+        string message)
+    {
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsJsonAsync(new ErrorResponse
+        {
+            Error = errorCode,
+            Message = message,
+        });
+    }
+
+    // ===== API JSON-ответ =====
+
+    private async Task HandleApiExceptionAsync(HttpContext context, Exception exception)
+    {
         var (statusCode, errorCode, message, errors) = MapException(exception);
 
-        LogException(exception, statusCode, errorCode);
+        LogException(exception, statusCode, errorCode, context.Request.Path);
 
         context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/json";
@@ -49,10 +100,33 @@ public class ExceptionHandlingMiddleware
         await context.Response.WriteAsJsonAsync(response);
     }
 
+    // =====Razor Pages редирект на error =====
+
+    private void HandleWebException(HttpContext context, Exception exception)
+    {
+        _logger.LogError(exception,
+            "Unhandled exception on page {Path}: {Message}",
+            context.Request.Path, exception.Message);
+
+        // Если ответ уже начал отдаваться, Redirect выбросит InvalidOperationException
+        // и замаскирует исходную ошибку. В этом случае редирект невозможен.
+        if (context.Response.HasStarted)
+        {
+            _logger.LogWarning(
+                "Response has already started for {Path}, redirect to /error is skipped",
+                context.Request.Path);
+
+            return;
+        }
+
+        context.Response.Redirect("/error");
+    }
+
+    // ===== Маппинг исключений =====
+
     private (int StatusCode, string ErrorCode, string Message, List<ValidationError>? Errors) MapException(
         Exception exception)
     {
-        // FluentValidation
         if (exception is ValidationException validation)
         {
             var errors = validation.Errors
@@ -66,7 +140,6 @@ public class ExceptionHandlingMiddleware
             return (StatusCodes.Status400BadRequest, "Validation.Failed", "Ошибка валидации", errors);
         }
 
-        // DomainException — нарушено бизнес-правило
         if (exception is DomainException domain)
         {
             return (StatusCodes.Status400BadRequest,
@@ -75,7 +148,6 @@ public class ExceptionHandlingMiddleware
                 null);
         }
 
-        // ScenarioException — ошибка сценария
         if (exception is ScenarioException scenario)
         {
             var code = scenario.ErrorCode ?? "Scenario.Error";
@@ -86,7 +158,6 @@ public class ExceptionHandlingMiddleware
             return (status, code, scenario.Message, null);
         }
 
-        // ConflictException — конфликт данных
         if (exception is ConflictException conflict)
         {
             return (StatusCodes.Status409Conflict,
@@ -95,7 +166,6 @@ public class ExceptionHandlingMiddleware
                 null);
         }
 
-        // TechnicalException — техническая ошибка
         if (exception is TechnicalException technical)
         {
             return (StatusCodes.Status500InternalServerError,
@@ -104,8 +174,6 @@ public class ExceptionHandlingMiddleware
                 null);
         }
 
-        // DbUpdateException — сырое исключение от EF Core, которое не поймал UnitOfWork
-        // (например, при обычном SaveChangesAsync без обёртки в Serializable)
         if (exception is DbUpdateException dbUpdate)
         {
             var translated = PostgresExceptionTranslator.Translate(dbUpdate);
@@ -118,26 +186,25 @@ public class ExceptionHandlingMiddleware
                 null);
         }
 
-        // Всё остальное — 500
         return (StatusCodes.Status500InternalServerError,
             "Common.InternalError",
             "Внутренняя ошибка сервера.",
             null);
     }
 
-    private void LogException(Exception exception, int statusCode, string errorCode)
+    private void LogException(Exception exception, int statusCode, string errorCode, PathString path)
     {
         if (statusCode >= 500)
         {
             _logger.LogError(exception,
-                "Ошибка {ErrorCode} со статусом {StatusCode}: {Message}",
-                errorCode, statusCode, exception.Message);
+                "API error {ErrorCode} with status {StatusCode} at {Path}: {Message}",
+                errorCode, statusCode, path, exception.Message);
         }
         else
         {
             _logger.LogInformation(
-                "Ошибка {ErrorCode} со статусом {StatusCode}: {Message}",
-                errorCode, statusCode, exception.Message);
+                "API error {ErrorCode} with status {StatusCode} at {Path}: {Message}",
+                errorCode, statusCode, path, exception.Message);
         }
     }
 

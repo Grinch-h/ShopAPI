@@ -1,4 +1,4 @@
-﻿namespace ShopAPI.Application.Categories.Queries.GetCategoryById;
+namespace ShopAPI.Application.Categories.Queries.GetCategoryById;
 
 public record CategoryBreadcrumbDto(int Id, string Name);
 
@@ -17,4 +17,5 @@ public record CategoryDetailDto(
     bool IsActive,
     int? ParentCategoryId,
     IReadOnlyList<CategoryAttributeInfoDto> Attributes,
-    IReadOnlyList<CategoryBreadcrumbDto> Breadcrumbs);
+    IReadOnlyList<CategoryBreadcrumbDto> Breadcrumbs,
+    uint RowVersion);

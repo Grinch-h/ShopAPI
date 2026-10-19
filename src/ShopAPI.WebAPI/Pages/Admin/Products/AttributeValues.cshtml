@@ -1,0 +1,74 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Products.AttributeValuesModel
+@{
+    ViewData["Title"] = "Значения атрибутов";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Index">Товары</a></li>
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Edit" asp-route-id="@Model.Id">@Model.Product?.Name</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Атрибуты</li>
+}
+
+<h1 class="h3 mb-4">Значения атрибутов товара «@Model.Product?.Name»</h1>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+@if (Model.Product is null)
+{
+    <div class="alert alert-warning">Товар не найден.</div>
+}
+else if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">
+        У категории «@Model.Product.CategoryName» нет атрибутов (ни собственных, ни унаследованных).
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" class="col-lg-8" asp-route-id="@Model.Id">
+                @for (var index = 0; index < Model.Rows.Count; index++)
+                {
+                    var row = Model.Rows[index];
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            @row.Name@(string.IsNullOrWhiteSpace(row.Unit) ? string.Empty : $", {row.Unit}")
+                            @if (!row.IsActive)
+                            {
+                                <span class="badge bg-secondary ms-2">выключен</span>
+                            }
+                        </label>
+
+                        <input type="hidden" name="Input.Values[@index].AttributeId" value="@row.AttributeId" />
+                        <input type="hidden" name="Input.Values[@index].ValueType" value="@row.ValueType" />
+
+                        @if (row.ValueType == "Bool")
+                        {
+                            <select name="Input.Values[@index].Bool" class="form-select">
+                                <option value="" selected="@(string.IsNullOrEmpty(row.Bool) ? "selected" : null)">— не задано —</option>
+                                <option value="true" selected="@(row.Bool == "true" ? "selected" : null)">Да</option>
+                                <option value="false" selected="@(row.Bool == "false" ? "selected" : null)">Нет</option>
+                            </select>
+                        }
+                        else if (row.ValueType == "Decimal")
+                        {
+                            <input name="Input.Values[@index].Decimal" value="@row.Decimal" class="form-control"
+                                   inputmode="decimal" autocomplete="off" />
+                        }
+                        else
+                        {
+                            <input name="Input.Values[@index].Text" value="@row.Text" class="form-control"
+                                   maxlength="50" autocomplete="off" />
+                        }
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-primary">Сохранить значения</button>
+                <a class="btn btn-link" asp-page="/Admin/Products/Edit" asp-route-id="@Model.Id">К товару</a>
+            </form>
+        </div>
+    </div>
+}

@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Attributes.ValueObjects;
+using ShopAPI.Domain.Attributes.ValueObjects;
 using ShopAPI.Domain.AttributeValue.ValueObjects;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -21,15 +21,14 @@ public class TextAttributeValue : AttributeBaseValue
     public override AttributeValueType ValueType => AttributeValueType.Text;
     public override object? GetRawValue() => Value?.Value;
 
-    public override AttributeBaseValue UpdateValue(object? newValue)
+    internal override void CopyValueFrom(AttributeBaseValue source)
     {
-        if (newValue is null)
-            return new TextAttributeValue(AttributeId, null);
+        if (source is not TextAttributeValue text)
+            throw new DomainException(
+                $"Нельзя скопировать значение типа {source.ValueType.Value} в текстовое",
+                "TextAttributeValue.TypeMismatch");
 
-        if (newValue is not string str)
-            throw new DomainException("Новое значение должно быть строкой", "TextAttributeValue.InvalidType");
-
-        return new TextAttributeValue(AttributeId, new StringValue(str));
+        Value = text.Value;
     }
 
     public static TextAttributeValue Create(int attributeId, string? value)

@@ -1,4 +1,4 @@
-﻿using ShopAPI.Domain.Categories;
+using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -34,27 +34,34 @@ public class CategoryPolicy
 
         if (await _categories.HasChildrenAsync(categoryId, ct))
             throw new DomainException(
-                $"Категория {categoryId} не является листовой",
+                "Категория должна быть листовой",
                 "Category.NotLeaf");
     }
 
-    public async Task EnsureHasNoChildrenAsync(int categoryId, CancellationToken ct)
+    /// <summary>
+    /// Проверка для сценария создания: родитель должен быть листовым по товарам.
+    /// </summary>
+    public async Task EnsureParentHasNoProductsAsync(int parentId, CancellationToken ct)
     {
-        await EnsureExistsAsync(categoryId, ct);
-
-        if (await _categories.HasChildrenAsync(categoryId, ct))
+        if (await _products.HasProductsInCategoryAsync(parentId, ct))
             throw new DomainException(
-                $"Категория {categoryId} содержит дочерние категории",
-                "Category.HasChildren");
+                "Родительская категория не должна содержать товаров",
+                "Category.ParentHasProducts");
     }
 
-    public async Task EnsureHasNoProductsAsync(int categoryId, CancellationToken ct)
+    /// <summary>
+    /// Проверка для сценария удаления: у категории не должно быть ни детей, ни товаров.
+    /// </summary>
+    public async Task EnsureCategoryIsEmptyAsync(int categoryId, CancellationToken ct)
     {
-        await EnsureExistsAsync(categoryId, ct);
+        if (await _categories.HasChildrenAsync(categoryId, ct))
+            throw new DomainException(
+                "Нельзя удалить категорию: у неё есть дочерние категории",
+                "Category.HasChildren");
 
         if (await _products.HasProductsInCategoryAsync(categoryId, ct))
             throw new DomainException(
-                $"Категория {categoryId} содержит товары",
+                "Нельзя удалить категорию: в ней есть товары",
                 "Category.HasProducts");
     }
 
@@ -70,7 +77,7 @@ public class CategoryPolicy
 
         if (parent.ParentPath.Count + 2 > MaxDepth)
             throw new DomainException(
-                $"Превышена максимальная глубина вложенности ({MaxDepth} уровней)",
+                "Максимальная глубина вложенности — 10",
                 "Category.MaxDepthExceeded");
     }
 

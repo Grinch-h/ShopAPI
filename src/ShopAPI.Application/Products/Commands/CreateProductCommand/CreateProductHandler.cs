@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Application.Products.Dtos;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Products.ValueObjects;
@@ -41,8 +41,8 @@ public class CreateProductHandler
                 request.CategoryId,
                 price,
                 quantity,
-                request.MainImageUrl,
-                request.AdditionalImageUrls,
+                request.MainImageKey,
+                request.AdditionalImageKeys,
                 request.Description,
                 request.IsActive,
                 attributeValues,

@@ -1,0 +1,50 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Attributes.DeleteModel
+@{
+    ViewData["Title"] = "Удаление атрибута";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Attributes/Index">Атрибуты</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Удаление</li>
+}
+
+<h1 class="h3 mb-4">Удалить атрибут?</h1>
+
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        @if (Model.AttributeItem is null)
+        {
+            <div class="alert alert-warning mb-4">Атрибут не найден.</div>
+            <a class="btn btn-link" asp-page="/Admin/Attributes/Index">К списку</a>
+        }
+        else
+        {
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Имя</dt>
+                <dd class="col-sm-9">@Model.AttributeItem.Name</dd>
+
+                <dt class="col-sm-3">Тип</dt>
+                <dd class="col-sm-9">@Model.AttributeItem.ValueType</dd>
+
+                <dt class="col-sm-3">Ед. изм.</dt>
+                <dd class="col-sm-9">@(Model.AttributeItem.Unit ?? "—")</dd>
+
+                <dt class="col-sm-3">Статус</dt>
+                <dd class="col-sm-9">@(Model.AttributeItem.IsActive ? "Активен" : "Выключен")</dd>
+            </dl>
+
+            <p class="text-muted mt-3 mb-4">
+                Действие необратимо. Атрибут нельзя удалить, если он привязан к категориям
+                или у товаров есть значения по нему.
+            </p>
+
+            <form method="post" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-danger">Удалить</button>
+                <a class="btn btn-link" asp-page="/Admin/Attributes/Index">Отмена</a>
+            </form>
+        }
+    </div>
+</div>

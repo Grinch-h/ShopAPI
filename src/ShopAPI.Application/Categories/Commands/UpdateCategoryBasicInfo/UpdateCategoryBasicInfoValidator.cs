@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace ShopAPI.Application.Categories.Commands.UpdateCategoryBasicInfo;
 
@@ -14,8 +14,8 @@ public class UpdateCategoryBasicInfoValidator
             .NotEmpty().WithMessage("Имя категории не может быть пустым")
             .MaximumLength(45).WithMessage("Имя категории не может превышать 45 символов");
 
-        RuleFor(x => x.ImageUrl)
+        RuleFor(x => x.ImageKey)
             .MaximumLength(200).WithMessage("Ключ изображения не может превышать 200 символов")
-            .When(x => !string.IsNullOrWhiteSpace(x.ImageUrl));
+            .When(x => !string.IsNullOrWhiteSpace(x.ImageKey));
     }
 }

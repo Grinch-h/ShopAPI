@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace ShopAPI.Application.Products.Commands.CreateProductCommand;
 
@@ -29,11 +29,11 @@ public class CreateProductValidator : AbstractValidator<CreateProductCommand>
             .GreaterThanOrEqualTo(0).WithMessage("Количество не может быть отрицательным")
             .When(x => x.Quantity.HasValue);
 
-        RuleFor(x => x.MainImageUrl)
+        RuleFor(x => x.MainImageKey)
             .MaximumLength(200).WithMessage("Ключ главного изображения не может превышать 200 символов")
-            .When(x => !string.IsNullOrWhiteSpace(x.MainImageUrl));
+            .When(x => !string.IsNullOrWhiteSpace(x.MainImageKey));
 
-        RuleFor(x => x.AdditionalImageUrls)
+        RuleFor(x => x.AdditionalImageKeys)
             .Must(urls => urls is null || urls.Count <= 10)
             .WithMessage("Нельзя добавить больше 10 дополнительных изображений")
             .Must(urls => urls is null || urls.All(u => !string.IsNullOrWhiteSpace(u) && u.Length <= 200))

@@ -1,0 +1,110 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Categories.ManageAttributesModel
+@{
+    ViewData["Title"] = "Атрибуты категории";
+    var own = Model.Category?.Attributes.Where(a => a.IsOwn).ToList() ?? new List<ShopAPI.Application.Categories.Queries.GetCategoryById.CategoryAttributeInfoDto>();
+    var inherited = Model.Category?.Attributes.Where(a => !a.IsOwn).ToList() ?? new List<ShopAPI.Application.Categories.Queries.GetCategoryById.CategoryAttributeInfoDto>();
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Categories/Index">Категории</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@(Model.Category?.Name ?? "Атрибуты")</li>
+}
+
+<h1 class="h3 mb-4">Атрибуты категории «@Model.Category?.Name»</h1>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+@if (Model.Category is null)
+{
+    <div class="alert alert-warning">Категория не найдена.</div>
+    <a class="btn btn-link" asp-page="/Admin/Categories/Index">К списку</a>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-transparent">Собственные атрибуты</div>
+                <div class="card-body">
+                    @if (own.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Собственных атрибутов нет.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm align-middle mb-0">
+                            <tbody>
+                            @foreach (var attr in own)
+                            {
+                                var suffix = attr.ValueType
+                                             + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}");
+                                <tr>
+                                    <td>@attr.Name</td>
+                                    <td class="text-muted">@suffix</td>
+                                    <td class="text-end">
+                                        <form method="post" asp-page-handler="Remove" class="d-inline" asp-route-id="@Model.Id">
+                                            <input type="hidden" name="attributeId" value="@attr.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Убрать</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-transparent">Унаследованные от предков</div>
+                <div class="card-body">
+                    @if (inherited.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Наследования нет.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var attr in inherited)
+                            {
+                                <li class="d-flex justify-content-between border-bottom py-1">
+                                    <span>@attr.Name</span>
+                                    <span class="text-muted small">@attr.ValueType</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-transparent">Добавить атрибут</div>
+                <div class="card-body">
+                    @if (Model.Available.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Доступных атрибутов нет.</p>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Add" asp-route-id="@Model.Id">
+                            <select name="attributeId" class="form-select mb-3">
+                                @foreach (var attr in Model.Available)
+                                {
+                                    var suffix = attr.ValueType
+                                                 + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}")
+                                                 + (attr.IsActive ? string.Empty : " (выключен)");
+                                    <option value="@attr.Id">@attr.Name — @suffix</option>
+                                }
+                            </select>
+
+                            <button type="submit" class="btn btn-primary">Добавить</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

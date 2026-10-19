@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Application.Abstractions;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Interfaces.Repositories;
@@ -46,7 +46,8 @@ public class GetCategoryByIdHandler
             category.IsActive,
             category.ParentCategoryId,
             attributes,
-            breadcrumbs);
+            breadcrumbs,
+            category.RowVersion);
     }
 
     private async Task<IReadOnlyDictionary<int, Category>> LoadAncestorsAsync(

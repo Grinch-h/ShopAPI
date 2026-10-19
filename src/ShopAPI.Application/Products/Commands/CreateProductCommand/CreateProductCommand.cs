@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Application.Products.Dtos;
 
 namespace ShopAPI.Application.Products.Commands.CreateProductCommand;
@@ -8,8 +8,8 @@ public record CreateProductCommand(
     int CategoryId,
     MoneyInputDto? Price,
     int? Quantity,
-    string? MainImageUrl,
-    IReadOnlyList<string>? AdditionalImageUrls,
+    string? MainImageKey,
+    IReadOnlyList<string>? AdditionalImageKeys,
     string? Description,
     bool IsActive,
     IReadOnlyList<AttributeValueInputDto>? AttributeValues) : IRequest<int>;

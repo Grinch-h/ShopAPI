@@ -1,0 +1,110 @@
+@page
+@model ShopAPI.WebAPI.Pages.Admin.Products.ImagesModel
+@{
+    ViewData["Title"] = "Изображения товара";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Index">Товары</a></li>
+    <li class="breadcrumb-item"><a asp-page="/Admin/Products/Edit" asp-route-id="@Model.Id">@Model.Product?.Name</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Картинки</li>
+}
+
+<h1 class="h3 mb-4">Изображения товара «@Model.Product?.Name»</h1>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+@if (Model.Product is null)
+{
+    <div class="alert alert-warning">Товар не найден.</div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-transparent">Главное изображение</div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(Model.Product.MainImageUrl))
+                    {
+                        <img src="@Model.Product.MainImageUrl" alt="Главное" class="thumb thumb--lg mb-3" />
+                    }
+                    else
+                    {
+                        <p class="text-muted">Главного изображения нет.</p>
+                    }
+
+                    <form method="post" asp-page-handler="SetMain" class="mb-2" asp-route-id="@Model.Id">
+                        <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.MainUploader" />
+                        <button type="submit" class="btn btn-primary">Сохранить как главное</button>
+                    </form>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Product.MainImageUrl))
+                    {
+                        <form method="post" asp-page-handler="RemoveMain" asp-route-id="@Model.Id">
+                            <button type="submit" class="btn btn-outline-danger">Удалить главное</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-transparent">Дополнительные изображения</div>
+                <div class="card-body">
+                    @if (Model.Product.AdditionalImages.Count == 0)
+                    {
+                        <p class="text-muted">Дополнительных изображений нет.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var image in Model.Product.AdditionalImages.OrderBy(i => i.Order))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@image.ImageUrl" alt="" class="thumb thumb--sm" />
+                                        <span class="text-muted small">порядок: @image.Order</span>
+                                    </div>
+
+                                    <div class="btn-group btn-group-sm">
+                                        <form method="post" asp-page-handler="MoveUp" asp-route-id="@Model.Id">
+                                            <input type="hidden" name="imageId" value="@image.Id" />
+                                            <button type="submit" class="btn btn-outline-secondary">↑</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="MoveDown" asp-route-id="@Model.Id">
+                                            <input type="hidden" name="imageId" value="@image.Id" />
+                                            <button type="submit" class="btn btn-outline-secondary">↓</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Remove" asp-route-id="@Model.Id">
+                                            <input type="hidden" name="imageId" value="@image.Id" />
+                                            <button type="submit" class="btn btn-outline-danger">Удалить</button>
+                                        </form>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (Model.Product.AdditionalImages.Count < 10)
+                    {
+                        <form method="post" asp-page-handler="Add" asp-route-id="@Model.Id">
+                            <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.AddUploader" />
+                            <button type="submit" class="btn btn-outline-primary">Добавить</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">Достигнут лимит 10 изображений.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Products/Index">К списку товаров</a>
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Products/Edit" asp-route-id="@Model.Id">Редактировать товар</a>
+    </div>
+}

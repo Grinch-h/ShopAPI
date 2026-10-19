@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ShopAPI.Domain.AttributeValue;
 using ShopAPI.Domain.Attributes.ValueObjects;
@@ -23,6 +23,7 @@ public class ProductRepository : IProductRepository
         return await _context.Products
             .Include(p => p.AdditionalImages)
             .Include(p => p.AttributeValues)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id, ct);
     }
 
@@ -88,6 +89,11 @@ public class ProductRepository : IProductRepository
     public async Task AddAsync(Product product, CancellationToken ct)
     {
         await _context.Products.AddAsync(product, ct);
+    }
+
+    public void Remove(Product product)
+    {
+        _context.Products.Remove(product);
     }
 
     public async Task AddEmptyAttributeValueToSubtreeAsync(

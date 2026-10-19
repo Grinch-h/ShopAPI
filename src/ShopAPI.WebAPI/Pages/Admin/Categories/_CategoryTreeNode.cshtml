@@ -1,0 +1,55 @@
+@model ShopAPI.Application.Categories.Queries.GetCategoryTree.CategoryTreeNodeDto
+
+<li class="tree-node">
+    <div class="tree-row">
+        @if (Model.Children.Count > 0)
+        {
+            <button type="button" class="tree-toggle" data-tree-toggle
+                    aria-expanded="false" aria-label="Развернуть «@Model.Name»">▶</button>
+        }
+        else
+        {
+            <span class="tree-toggle tree-toggle--empty" aria-hidden="true"></span>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="" class="thumb" />
+        }
+        else
+        {
+            <span class="thumb-placeholder"></span>
+        }
+
+        <span class="tree-name @(Model.IsActive ? null : "tree-name--muted")">@Model.Name</span>
+
+        @if (!Model.IsActive)
+        {
+            <span class="badge bg-secondary">выключена</span>
+        }
+
+        @if (Model.Children.Count > 0)
+        {
+            <span class="tree-meta">@Model.Children.Count подкат.</span>
+        }
+
+        <div class="tree-actions">
+            <a class="btn btn-sm btn-outline-secondary"
+               asp-page="/Admin/Categories/Edit" asp-route-id="@Model.Id">Изменить</a>
+            <a class="btn btn-sm btn-outline-secondary"
+               asp-page="/Admin/Categories/ManageAttributes" asp-route-id="@Model.Id">Атрибуты</a>
+            <a class="btn btn-sm btn-outline-danger"
+               asp-page="/Admin/Categories/Delete" asp-route-id="@Model.Id">Удалить</a>
+        </div>
+    </div>
+
+    @if (Model.Children.Count > 0)
+    {
+        <ul class="tree-children" hidden>
+            @foreach (var child in Model.Children)
+            {
+                <partial name="_CategoryTreeNode" model="child" />
+            }
+        </ul>
+    }
+</li>

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Services;
 
@@ -26,7 +26,7 @@ public class CreateCategoryHandler
         {
             var created = await _service.CreateAsync(
                 request.Name,
-                request.ImageUrl,
+                request.ImageKey,
                 request.IsActive,
                 request.ParentCategoryId,
                 request.AttributeIds ?? Array.Empty<int>(),
