@@ -31,6 +31,10 @@ public class AttributeValuesModel : AdminPageModel
     public Task<IActionResult> OnGetAsync(CancellationToken ct) => ExecuteAsync(async () =>
     {
         await LoadAsync(ct, applyPosted: false);
+
+        if (Product is not null)
+            Input.RowVersion = Product.RowVersion;
+
         return Page();
     });
 
@@ -81,7 +85,7 @@ public class AttributeValuesModel : AdminPageModel
 
         var result = await ExecuteAsync(async () =>
         {
-            await _mediator.Send(new ReplaceProductAttributeValuesCommand(Id, values), ct);
+            await _mediator.Send(new ReplaceProductAttributeValuesCommand(Id, values, Input.RowVersion), ct);
 
             TempData["Success"] = "Значения атрибутов сохранены";
 
@@ -146,6 +150,8 @@ public class AttributeValuesModel : AdminPageModel
     public class InputModel
     {
         public List<ValueInput> Values { get; set; } = new();
+
+        public uint RowVersion { get; set; }
     }
 
     public class ValueInput

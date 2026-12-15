@@ -1,19 +1,17 @@
 namespace ShopAPI.WebAPI.Pages.Admin;
 
-/// <summary>
-/// Параметры партиала <c>_ImageUploader</c>.
-/// </summary>
+// Параметры партиала _ImageUploader
 public class ImageUploaderModel
 {
-    /// <summary>Имя поля формы, в которое попадает ключ изображения (например, <c>Input.ImageKey</c>).</summary>
+    // Имя поля формы, куда попадёт ключ изображения (например, Input.ImageKey)
     public string FieldName { get; set; } = "ImageKey";
 
-    /// <summary>Текущий ключ изображения (при редактировании).</summary>
+    // Текущий ключ изображения при редактировании
     public string? CurrentKey { get; set; }
 
-    /// <summary>Готовый URL текущего изображения для превью.</summary>
+    // Готовый URL текущего изображения — показываем его в превью
     public string? CurrentUrl { get; set; }
 
-    /// <summary>Подпись поля.</summary>
+    // Подпись поля
     public string Label { get; set; } = "Изображение";
 }

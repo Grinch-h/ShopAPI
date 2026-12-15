@@ -16,23 +16,29 @@
 </div>
 
 <div class="stat-grid">
-    <div class="stat">
+    <a class="stat stat--link" asp-page="/Admin/Categories/Index">
         <div class="stat__label">Категории</div>
         <div class="stat__value">@Model.CategoryCount</div>
-        <a class="btn btn-sm btn-outline-primary" asp-page="/Admin/Categories/Index">Открыть</a>
-    </div>
+        <span class="stat__cta">Открыть</span>
+    </a>
 
-    <div class="stat">
+    <a class="stat stat--link" asp-page="/Admin/Attributes/Index">
         <div class="stat__label">Атрибуты</div>
         <div class="stat__value">@Model.AttributeCount</div>
-        <a class="btn btn-sm btn-outline-primary" asp-page="/Admin/Attributes/Index">Открыть</a>
-    </div>
+        <span class="stat__cta">Открыть</span>
+    </a>
 
-    <div class="stat">
+    <a class="stat stat--link" asp-page="/Admin/Products/Index">
         <div class="stat__label">Товары</div>
         <div class="stat__value">@Model.ProductCount</div>
-        <a class="btn btn-sm btn-outline-primary" asp-page="/Admin/Products/Index">Открыть</a>
-    </div>
+        <span class="stat__cta">Открыть</span>
+    </a>
+
+    <a class="stat stat--link" asp-page="/Admin/Catalog/Index">
+        <div class="stat__label">Каталог</div>
+        <p class="stat__hint">Категории и товары карточками — как в витрине</p>
+        <span class="stat__cta">Открыть</span>
+    </a>
 </div>
 
 <h2 class="section-title">Быстрые действия</h2>
@@ -42,6 +48,5 @@
         <a class="btn btn-primary" asp-page="/Admin/Categories/Create">Создать категорию</a>
         <a class="btn btn-outline-secondary" asp-page="/Admin/Attributes/Create">Создать атрибут</a>
         <a class="btn btn-outline-secondary" asp-page="/Admin/Products/Create">Создать товар</a>
-        <a class="btn btn-outline-secondary" asp-page="/Admin/Catalog/Index">Открыть каталог</a>
     </div>
 </div>

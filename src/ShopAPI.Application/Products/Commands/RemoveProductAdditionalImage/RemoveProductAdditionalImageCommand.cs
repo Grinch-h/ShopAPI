@@ -1,7 +1,8 @@
-﻿using MediatR;
+using MediatR;
 
 namespace ShopAPI.Application.Products.Commands.RemoveProductAdditionalImage;
 
 public record RemoveProductAdditionalImageCommand(
     int ProductId,
-    int ImageId) : IRequest;
+    int ImageId,
+    uint RowVersion) : IRequest;

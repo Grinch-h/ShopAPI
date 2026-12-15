@@ -36,10 +36,14 @@ public class RemoveProductAdditionalImageHandler
                 $"Изображение с id {request.ImageId} не найдено",
                 "Product.ImageNotFound");
 
-        // Файл удаляется до изменения сущности — порядок из ТЗ (п. 2.2).
-        await _imageStorage.DeleteAsync(image.Image.Value, ct);
+        // Сначала сохраняем изменение и проверяем RowVersion, только потом удаляем файл:
+        // при конфликте конкурентности картинка в БД остаётся на месте.
+        var imageKey = image.Image.Value;
 
         product.RemoveAdditionalImage(request.ImageId);
+        _uow.SetOriginalRowVersion(product, request.RowVersion);
         await _uow.SaveChangesAsync(ct);
+
+        await _imageStorage.DeleteAsync(imageKey, ct);
     }
 }

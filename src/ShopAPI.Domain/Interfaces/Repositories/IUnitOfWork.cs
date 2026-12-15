@@ -4,10 +4,8 @@ public interface IUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken ct);
 
-    /// <summary>
-    /// Задаёт исходное значение RowVersion (xmin) для сущности: если в БД оно уже другое,
-    /// EF Core выбросит DbUpdateConcurrencyException, который транслируется в 409.
-    /// </summary>
+    // Задаёт исходное значение RowVersion (xmin) для сущности. Если в БД оно уже другое,
+    // EF Core выбросит DbUpdateConcurrencyException, а его переведут в 409.
     void SetOriginalRowVersion<TEntity>(TEntity entity, uint rowVersion) where TEntity : class;
 
     Task ExecuteInSerializableTransactionAsync(

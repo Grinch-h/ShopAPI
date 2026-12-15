@@ -44,25 +44,3 @@
         </form>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        (function () {
-            const typeSelect = document.getElementById('valueType');
-            const unitBlock = document.getElementById('unitBlock');
-            const unitInput = unitBlock.querySelector('input');
-
-            function syncUnitVisibility() {
-                const isDecimal = typeSelect.value === 'Decimal';
-                unitBlock.style.display = isDecimal ? '' : 'none';
-
-                if (!isDecimal) {
-                    unitInput.value = '';
-                }
-            }
-
-            typeSelect.addEventListener('change', syncUnitVisibility);
-            syncUnitVisibility();
-        })();
-    </script>
-}

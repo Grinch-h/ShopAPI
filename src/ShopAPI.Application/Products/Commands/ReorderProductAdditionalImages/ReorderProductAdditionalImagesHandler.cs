@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using ShopAPI.Domain.Interfaces.Repositories;
 using ShopAPI.Domain.Shared.Exceptions;
 
@@ -28,6 +28,7 @@ public class ReorderProductAdditionalImagesHandler
                 "Product.NotFound");
 
         product.ReorderAdditionalImages(request.OrderedImageIds);
+        _uow.SetOriginalRowVersion(product, request.RowVersion);
         await _uow.SaveChangesAsync(ct);
     }
 }

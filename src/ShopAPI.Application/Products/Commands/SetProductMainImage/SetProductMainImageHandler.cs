@@ -39,6 +39,7 @@ public class SetProductMainImageHandler
         else
             product.SetMainImage(new Image(request.ImageKey));
 
+        _uow.SetOriginalRowVersion(product, request.RowVersion);
         await _uow.SaveChangesAsync(ct);
 
         // Старый файл удаляем только после успешного сохранения (п. 1.6 ТЗ).

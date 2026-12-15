@@ -303,6 +303,55 @@
         }
     }
 
+    /* ===== Кликабельные строки таблиц ===== */
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, input, select, textarea, label, form')) {
+            return;
+        }
+
+        var row = event.target.closest('[data-href]');
+        if (row) {
+            window.location.href = row.dataset.href;
+        }
+    });
+
+    /* ===== Дерево: клик по строке раскрывает ветку ===== */
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, input, select, textarea, label, form')) {
+            return;
+        }
+
+        var row = event.target.closest('.tree-row--clickable');
+        var toggle = row ? row.querySelector('[data-tree-toggle]') : null;
+
+        if (toggle) {
+            toggle.click();
+        }
+    });
+
+    /* ===== Атрибут: единица измерения только для числа ===== */
+
+    var typeSelect = document.getElementById('valueType');
+    var unitBlock = document.getElementById('unitBlock');
+
+    if (typeSelect && unitBlock) {
+        var unitInput = unitBlock.querySelector('input');
+
+        var syncUnit = function () {
+            var isDecimal = typeSelect.value === 'Decimal';
+            unitBlock.style.display = isDecimal ? '' : 'none';
+
+            if (!isDecimal && unitInput) {
+                unitInput.value = '';
+            }
+        };
+
+        typeSelect.addEventListener('change', syncUnit);
+        syncUnit();
+    }
+
     /* ===== Дерево категорий ===== */
 
     document.addEventListener('click', function (event) {
@@ -323,10 +372,11 @@
         children.hidden = expanded;
     });
 
-    var expandAll = document.querySelector('[data-tree-expand]');
-    if (expandAll) {
-        expandAll.addEventListener('click', function () {
-            var expand = expandAll.dataset.treeExpand === 'open';
+    var expandButtons = document.querySelectorAll('[data-tree-expand]');
+
+    expandButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            var expand = button.dataset.treeExpand === 'open';
 
             document.querySelectorAll('.tree-toggle[aria-expanded]').forEach(function (toggle) {
                 var node = toggle.closest('.tree-node');
@@ -340,7 +390,7 @@
                 children.hidden = !expand;
             });
         });
-    }
+    });
 
     /* ===== Старт ===== */
 

@@ -29,6 +29,7 @@ public class AddProductAdditionalImageHandler
                 "Product.NotFound");
 
         product.AddAdditionalImage(new Image(request.ImageKey));
+        _uow.SetOriginalRowVersion(product, request.RowVersion);
         await _uow.SaveChangesAsync(ct);
     }
 }

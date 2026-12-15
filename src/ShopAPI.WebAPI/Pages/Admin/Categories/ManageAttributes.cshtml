@@ -37,7 +37,7 @@ else
                             <tbody>
                             @foreach (var attr in own)
                             {
-                                var suffix = attr.ValueType
+                                var suffix = AttributeTypeNames.Display(attr.ValueType)
                                              + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}");
                                 <tr>
                                     <td>@attr.Name</td>
@@ -72,7 +72,7 @@ else
                             {
                                 <li class="d-flex justify-content-between border-bottom py-1">
                                     <span>@attr.Name</span>
-                                    <span class="text-muted small">@attr.ValueType</span>
+                                    <span class="text-muted small">@AttributeTypeNames.Display(attr.ValueType)</span>
                                 </li>
                             }
                         </ul>
@@ -93,7 +93,7 @@ else
                             <select name="attributeId" class="form-select mb-3">
                                 @foreach (var attr in Model.Available)
                                 {
-                                    var suffix = attr.ValueType
+                                    var suffix = AttributeTypeNames.Display(attr.ValueType)
                                                  + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}")
                                                  + (attr.IsActive ? string.Empty : " (выключен)");
                                     <option value="@attr.Id">@attr.Name — @suffix</option>

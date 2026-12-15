@@ -29,6 +29,8 @@ else
     <div class="card shadow-sm">
         <div class="card-body">
             <form method="post" class="col-lg-8" asp-route-id="@Model.Id">
+                <input type="hidden" asp-for="Input.RowVersion" />
+
                 @for (var index = 0; index < Model.Rows.Count; index++)
                 {
                     var row = Model.Rows[index];

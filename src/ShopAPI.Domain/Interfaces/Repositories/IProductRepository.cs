@@ -7,6 +7,7 @@ namespace ShopAPI.Domain.Interfaces.Repositories;
 public interface IProductRepository
 {
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyList<int> ids, CancellationToken ct);
     Task<bool> HasProductsInCategoryAsync(int categoryId, CancellationToken ct);
     Task<bool> HasAttributeValueAsync(int attributeId, CancellationToken ct);
     Task<IReadOnlyList<Product>> GetByCategoryIdsAsync(IReadOnlyList<int> categoryIds, CancellationToken ct);
@@ -17,6 +18,15 @@ public interface IProductRepository
         int page,
         int pageSize,
         CancellationToken ct);
+
+    Task<PagedResult<Product>> GetPagedByCategoryIdsAsync(
+        IReadOnlyList<int> categoryIds,
+        bool? isActive,
+        string? search,
+        int page,
+        int pageSize,
+        CancellationToken ct);
+
     Task AddAsync(Product product, CancellationToken ct);
 
     void Remove(Product product);

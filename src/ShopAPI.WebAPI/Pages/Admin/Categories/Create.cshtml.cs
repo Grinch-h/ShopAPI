@@ -28,7 +28,8 @@ public class CreateModel : AdminPageModel
     public IReadOnlyList<ParentOption> Parents { get; private set; } = Array.Empty<ParentOption>();
     public IReadOnlyList<AttributeListItemDto> Attributes { get; private set; } = Array.Empty<AttributeListItemDto>();
 
-    /// <summary>Карта «id родителя → id уже унаследованных атрибутов» для блокировки дублей в UI.</summary>
+    // Карта «id родителя → id уже унаследованных атрибутов» — на клиенте по ней
+    // блокируем повторный выбор атрибута в ветке
     public string InheritedByParentJson { get; private set; } = "{}";
 
     public ImageUploaderModel ImageUploader => new()

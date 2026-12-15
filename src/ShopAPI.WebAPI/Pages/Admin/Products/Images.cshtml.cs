@@ -23,6 +23,9 @@ public class ImagesModel : AdminPageModel
     [BindProperty(SupportsGet = true, Name = "id")]
     public int Id { get; set; }
 
+    [BindProperty]
+    public uint RowVersion { get; set; }
+
     public ProductDetailDto? Product { get; private set; }
 
     public ImageUploaderModel MainUploader => new()
@@ -42,6 +45,10 @@ public class ImagesModel : AdminPageModel
     public Task<IActionResult> OnGetAsync(CancellationToken ct) => ExecuteAsync(async () =>
     {
         await LoadAsync(ct);
+
+        if (Product is not null)
+            RowVersion = Product.RowVersion;
+
         return Page();
     });
 
@@ -56,7 +63,7 @@ public class ImagesModel : AdminPageModel
 
         var result = await ExecuteAsync(async () =>
         {
-            await _mediator.Send(new SetProductMainImageCommand(Id, mainImageKey.Trim()), ct);
+            await _mediator.Send(new SetProductMainImageCommand(Id, mainImageKey.Trim(), RowVersion), ct);
 
             TempData["Success"] = "Главное изображение заменено";
 
@@ -73,7 +80,7 @@ public class ImagesModel : AdminPageModel
     {
         var result = await ExecuteAsync(async () =>
         {
-            await _mediator.Send(new SetProductMainImageCommand(Id, null), ct);
+            await _mediator.Send(new SetProductMainImageCommand(Id, null, RowVersion), ct);
 
             TempData["Success"] = "Главное изображение удалено";
 
@@ -97,7 +104,7 @@ public class ImagesModel : AdminPageModel
 
         var result = await ExecuteAsync(async () =>
         {
-            await _mediator.Send(new AddProductAdditionalImageCommand(Id, imageKey.Trim()), ct);
+            await _mediator.Send(new AddProductAdditionalImageCommand(Id, imageKey.Trim(), RowVersion), ct);
 
             TempData["Success"] = "Изображение добавлено";
 
@@ -114,7 +121,7 @@ public class ImagesModel : AdminPageModel
     {
         var result = await ExecuteAsync(async () =>
         {
-            await _mediator.Send(new RemoveProductAdditionalImageCommand(Id, imageId), ct);
+            await _mediator.Send(new RemoveProductAdditionalImageCommand(Id, imageId, RowVersion), ct);
 
             TempData["Success"] = "Изображение удалено";
 
@@ -156,7 +163,7 @@ public class ImagesModel : AdminPageModel
 
             (ordered[index], ordered[target]) = (ordered[target], ordered[index]);
 
-            await _mediator.Send(new ReorderProductAdditionalImagesCommand(Id, ordered), ct);
+            await _mediator.Send(new ReorderProductAdditionalImagesCommand(Id, ordered, RowVersion), ct);
 
             TempData["Success"] = "Порядок изображений сохранён";
 

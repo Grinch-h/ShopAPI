@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ShopAPI.Application.Abstractions;
@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddRepositories();
         services.AddDomainServices();
         services.AddImageServices();
+        services.AddAuthServices();
         services.AddOptions(configuration);
 
         return services;
@@ -45,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICategoryAttributeRepository, CategoryAttributeRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IAdminUserRepository, AdminUserRepository>();
+        services.AddScoped<IProductAttributeFilterRepository, ProductAttributeFilterRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
@@ -61,6 +64,13 @@ public static class DependencyInjection
     {
         services.AddScoped<IImageStorage, S3ImageStorage>();
         services.AddScoped<IImageUrlBuilder, CdnImageUrlBuilder>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddAuthServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
         return services;
     }

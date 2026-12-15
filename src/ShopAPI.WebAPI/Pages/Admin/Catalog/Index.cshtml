@@ -97,7 +97,7 @@
 }
 else if (Model.Current is not null)
 {
-    @if (Model.Products.Count == 0)
+    @if (Model.Products.Count == 0 && Model.FilterDescriptors.Count == 0)
     {
         <div class="empty">
             <strong>Здесь пока пусто</strong>
@@ -107,6 +107,114 @@ else if (Model.Current is not null)
     else
     {
         <h2 class="section-title">Товары</h2>
+
+        @if (Model.FilterDescriptors.Count > 0)
+        {
+            <form method="get" asp-page="/Admin/Catalog/Index" class="filter-panel mb-4">
+                <input type="hidden" name="id" value="@Model.Current.Id" />
+
+                @{
+                    var appliedSortBy = !string.IsNullOrWhiteSpace(Model.Sort)
+                        ? Model.Sort.Split(':', 2)[0]
+                        : Model.SortBy;
+                    var appliedSortDir = !string.IsNullOrWhiteSpace(Model.Sort) && Model.Sort.Contains(':')
+                        ? Model.Sort.Split(':', 2)[1]
+                        : Model.SortDir;
+                }
+
+                @if (!string.IsNullOrWhiteSpace(appliedSortBy))
+                {
+                    <input type="hidden" name="sortBy" value="@appliedSortBy" />
+                    <input type="hidden" name="sortDir" value="@appliedSortDir" />
+                }
+
+                <div class="filter-grid">
+                    @foreach (var descriptor in Model.FilterDescriptors)
+                    {
+                        var id = descriptor.AttributeId;
+
+                        <div class="filter-field">
+                            <label class="form-label">
+                                @descriptor.Name
+                                @if (!string.IsNullOrWhiteSpace(descriptor.Unit))
+                                {
+                                    <span class="filter-unit">, @descriptor.Unit</span>
+                                }
+                            </label>
+
+                            @if (descriptor.ValueType == "Text")
+                            {
+                                var currentText = Model.AppliedFilters.GetValueOrDefault($"f_{id}");
+                                <select name="f_@id" class="form-select">
+                                    <option value="">— любое —</option>
+                                    @foreach (var option in descriptor.TextOptions)
+                                    {
+                                        <option value="@option.Value"
+                                                selected="@(currentText == option.Value ? "selected" : null)">
+                                            @option.Value (@option.Count)
+                                        </option>
+                                    }
+                                </select>
+                            }
+                            else if (descriptor.ValueType == "Decimal")
+                            {
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="number" step="any" class="form-control" name="f_@(id)_min"
+                                           placeholder="@(descriptor.Min is null ? "от" : $"от {descriptor.Min:0.##}")"
+                                           value="@Model.AppliedFilters.GetValueOrDefault($"f_{id}_min")" />
+                                    <span class="text-muted">—</span>
+                                    <input type="number" step="any" class="form-control" name="f_@(id)_max"
+                                           placeholder="@(descriptor.Max is null ? "до" : $"до {descriptor.Max:0.##}")"
+                                           value="@Model.AppliedFilters.GetValueOrDefault($"f_{id}_max")" />
+                                </div>
+                            }
+                            else if (descriptor.ValueType == "Bool")
+                            {
+                                var current = Model.AppliedFilters.GetValueOrDefault($"f_{id}_bool");
+
+                                <select name="f_@(id)_bool" class="form-select">
+                                    <option value="" selected="@(string.IsNullOrEmpty(current) ? "selected" : null)">— любое —</option>
+                                    @if (descriptor.HasTrue)
+                                    {
+                                        <option value="true" selected="@(current == "true" ? "selected" : null)">Да</option>
+                                    }
+                                    @if (descriptor.HasFalse)
+                                    {
+                                        <option value="false" selected="@(current == "false" ? "selected" : null)">Нет</option>
+                                    }
+                                </select>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (Model.FilterDescriptors.Any(d => d.ValueType == "Decimal"))
+                {
+                    <div class="filter-sort-row">
+                        <span class="filter-sort-label">Сортировка:</span>
+                        @foreach (var descriptor in Model.FilterDescriptors.Where(d => d.ValueType == "Decimal"))
+                        {
+                            var isSelected = appliedSortBy == $"f_{descriptor.AttributeId}";
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="submit" name="sort" value="f_@descriptor.AttributeId:asc"
+                                        class="btn @(isSelected && appliedSortDir != "desc" ? "btn-primary" : "btn-outline-secondary")">
+                                    @descriptor.Name ↑
+                                </button>
+                                <button type="submit" name="sort" value="f_@descriptor.AttributeId:desc"
+                                        class="btn @(isSelected && appliedSortDir == "desc" ? "btn-primary" : "btn-outline-secondary")">
+                                    ↓
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Применить</button>
+                    <a class="btn btn-link" asp-page="/Admin/Catalog/Index" asp-route-id="@Model.Current.Id">Сбросить</a>
+                </div>
+            </form>
+        }
 
         <div class="catalog-grid">
             @foreach (var product in Model.Products)
@@ -146,6 +254,14 @@ else if (Model.Current is not null)
                 Показаны первые @Model.Products.Count из @Model.TotalProducts —
                 <a asp-page="/Admin/Products/Index" asp-route-categoryId="@Model.Current.Id">все товары категории</a>.
             </p>
+        }
+
+        @if (Model.Products.Count == 0 && Model.FilterDescriptors.Count > 0)
+        {
+            <div class="empty">
+                <strong>Ничего не найдено</strong>
+                Под выбранные фильтры товаров нет. Попробуйте изменить условия.
+            </div>
         }
     }
 }

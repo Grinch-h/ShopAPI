@@ -41,10 +41,11 @@ public class CreateModel : AdminPageModel
 
     public IReadOnlyList<CategoryOption> Categories { get; private set; } = Array.Empty<CategoryOption>();
 
-    /// <summary>Карта «id категории → обязательные атрибуты дерева» для отрисовки полей на клиенте.</summary>
+    // Карта «id категории → обязательные атрибуты её дерева» — по ней клиент
+    // рисует поля значений при выборе категории
     public string CategoryAttributesJson { get; private set; } = "{}";
 
-    /// <summary>Ранее отправленные значения — чтобы восстановить форму после ошибки.</summary>
+    // Значения, которые пользователь уже отправил, — восстанавливаем форму после ошибки
     public string InitialValuesJson { get; private set; } = "[]";
 
     public ImageUploaderModel MainImageUploader => new()

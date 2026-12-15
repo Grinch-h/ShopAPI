@@ -52,7 +52,7 @@
                             data-inherited-map="@Model.InheritedByParentJson">
                         @foreach (var attr in Model.Attributes)
                         {
-                            var suffix = attr.ValueType
+                            var suffix = AttributeTypeNames.Display(attr.ValueType)
                                          + (string.IsNullOrWhiteSpace(attr.Unit) ? string.Empty : $", {attr.Unit}")
                                          + (attr.IsActive ? string.Empty : " (выключен)");
                             <option value="@attr.Id">@attr.Name — @suffix</option>

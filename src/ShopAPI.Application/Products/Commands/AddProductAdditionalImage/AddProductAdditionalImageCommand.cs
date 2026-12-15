@@ -4,4 +4,5 @@ namespace ShopAPI.Application.Products.Commands.AddProductAdditionalImage;
 
 public record AddProductAdditionalImageCommand(
     int ProductId,
-    string ImageKey) : IRequest;
+    string ImageKey,
+    uint RowVersion) : IRequest;

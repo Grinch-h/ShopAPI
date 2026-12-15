@@ -23,7 +23,7 @@ public class ManageAttributesModel : AdminPageModel
 
     public CategoryDetailDto? Category { get; private set; }
 
-    /// <summary>Атрибуты, которых нет ни у категории, ни у её предков.</summary>
+    // Атрибуты, которых ещё нет ни у категории, ни у её предков
     public IReadOnlyList<AttributeListItemDto> Available { get; private set; } = Array.Empty<AttributeListItemDto>();
 
     public Task<IActionResult> OnGetAsync(CancellationToken ct) => ExecuteAsync(async () =>

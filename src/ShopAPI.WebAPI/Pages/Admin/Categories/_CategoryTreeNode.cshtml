@@ -1,7 +1,7 @@
 @model ShopAPI.Application.Categories.Queries.GetCategoryTree.CategoryTreeNodeDto
 
 <li class="tree-node">
-    <div class="tree-row">
+    <div class="tree-row @(Model.Children.Count > 0 ? "tree-row--clickable" : null)">
         @if (Model.Children.Count > 0)
         {
             <button type="button" class="tree-toggle" data-tree-toggle

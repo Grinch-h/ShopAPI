@@ -56,6 +56,10 @@ $RECYCLE.BIN/
 # Строка подключения и ключи S3 лежат только здесь, в репозиторий не попадают.
 appsettings.Development.json
 
+# ===== Data Protection =====
+# Локальные ключи шифрования (antiforgery, cookie-аутентификация).
+.data-protection-keys/
+
 # ===== User-specific =====
 *.tmp
 *.log

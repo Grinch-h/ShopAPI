@@ -14,11 +14,9 @@ public abstract class AdminPageModel : PageModel
 
     protected ILogger Logger { get; }
 
-    /// <summary>
-    /// Ключ ModelState для сообщения об ошибке. По умолчанию — пустой, тогда сообщение
-    /// попадает в общий блок (asp-validation-summary). Страница может переопределить метод,
-    /// чтобы показать ошибку под конкретным полем.
-    /// </summary>
+    // Ключ ModelState для сообщения об ошибке. По умолчанию пустой — сообщение
+    // уходит в общий блок (asp-validation-summary). Страница может переопределить
+    // метод, если хочет показать ошибку под конкретным полем.
     protected virtual string GetErrorKey(Exception exception) => exception switch
     {
         // Конфликт конкурентности — привязываем к скрытому полю RowVersion,

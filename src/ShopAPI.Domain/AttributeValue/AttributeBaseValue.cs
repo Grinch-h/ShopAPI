@@ -23,12 +23,10 @@ public abstract class AttributeBaseValue : IEquatable<AttributeBaseValue>
         AttributeId = attributeId;
     }
 
-    /// <summary>
-    /// Копирует значение из другого экземпляра того же типа, сохраняя Id текущего.
-    /// Нужно для точечного обновления значений товара: если заменить экземпляр в коллекции,
-    /// EF Core удалит строку и вставит новую с той же парой (ProductId, AttributeId),
-    /// что может нарушить ux_attribute_values_product_attribute.
-    /// </summary>
+    // Копирует значение из другого экземпляра того же типа, текущий Id остаётся на месте.
+    // Нужно для точечного обновления значений товара: если подменить экземпляр в коллекции,
+    // EF Core удалит строку и вставит новую с той же парой (ProductId, AttributeId),
+    // а на неё уже завязан уникальный индекс ux_attribute_values_product_attribute.
     internal abstract void CopyValueFrom(AttributeBaseValue source);
 
     public abstract bool Equals(AttributeBaseValue? other);

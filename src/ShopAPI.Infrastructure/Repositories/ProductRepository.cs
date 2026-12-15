@@ -27,6 +27,17 @@ public class ProductRepository : IProductRepository
             .FirstOrDefaultAsync(p => p.Id == id, ct);
     }
 
+    public async Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyList<int> ids, CancellationToken ct)
+    {
+        if (ids.Count == 0)
+            return Array.Empty<Product>();
+
+        return await _context.Products
+            .AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .ToListAsync(ct);
+    }
+
     public async Task<bool> HasProductsInCategoryAsync(int categoryId, CancellationToken ct)
     {
         return await _context.Products
@@ -74,6 +85,41 @@ public class ProductRepository : IProductRepository
 
         if (isActive.HasValue)
             query = query.Where(p => p.IsActive == isActive.Value);
+
+        var totalCount = await query.CountAsync(ct);
+
+        var items = await query
+            .OrderBy(p => p.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return new PagedResult<Product>(items, totalCount);
+    }
+
+    public async Task<PagedResult<Product>> GetPagedByCategoryIdsAsync(
+        IReadOnlyList<int> categoryIds,
+        bool? isActive,
+        string? search,
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        if (categoryIds.Count == 0)
+            return new PagedResult<Product>(Array.Empty<Product>(), 0);
+
+        var query = _context.Products
+            .AsNoTracking()
+            .Where(p => categoryIds.Contains(p.CategoryId));
+
+        if (isActive.HasValue)
+            query = query.Where(p => p.IsActive == isActive.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            query = query.Where(p => EF.Functions.ILike(p.Name.Value, pattern));
+        }
 
         var totalCount = await query.CountAsync(ct);
 

@@ -27,7 +27,7 @@
                 <dd class="col-sm-9">@Model.AttributeItem.Name</dd>
 
                 <dt class="col-sm-3">Тип</dt>
-                <dd class="col-sm-9">@Model.AttributeItem.ValueType</dd>
+                <dd class="col-sm-9">@AttributeTypeNames.Display(Model.AttributeItem.ValueType)</dd>
 
                 <dt class="col-sm-3">Ед. изм.</dt>
                 <dd class="col-sm-9">@(Model.AttributeItem.Unit ?? "—")</dd>

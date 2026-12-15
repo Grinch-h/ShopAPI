@@ -7,6 +7,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShopAPI.Domain.Tests/ShopAPI.Domain.Tests.csproj" />
+    <Project Path="tests/ShopAPI.Application.Tests/ShopAPI.Application.Tests.csproj" />
+    <Project Path="tests/ShopAPI.WebAPI.Tests/ShopAPI.WebAPI.Tests.csproj" />
     <Project Path="tests/ShopAPI.Integration.Tests/ShopAPI.Integration.Tests.csproj" />
   </Folder>
 </Solution>

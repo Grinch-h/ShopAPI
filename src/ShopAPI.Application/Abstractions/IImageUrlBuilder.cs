@@ -2,9 +2,9 @@ namespace ShopAPI.Application.Abstractions;
 
 public interface IImageUrlBuilder
 {
-    /// <summary>Собирает публичный URL из ключа изображения.</summary>
+    // Собирает публичный URL из ключа изображения
     string BuildUrl(string key);
 
-    /// <summary>Извлекает ключ из публичного URL (обратная операция к <see cref="BuildUrl"/>).</summary>
+    // Достаёт ключ из публичного URL — обратная операция к BuildUrl
     string ToKey(string url);
 }

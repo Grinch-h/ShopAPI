@@ -1,10 +1,6 @@
 @{
     var path = Context.Request.Path;
-
-    var dashboardActive = path.StartsWithSegments("/Admin/Home", StringComparison.OrdinalIgnoreCase)
-                          || path.Equals("/Admin")
-        ? "is-active"
-        : string.Empty;
+    var hideNav = ViewData["HideNav"] is true;
 
     var catalogActive = path.StartsWithSegments("/Admin/Catalog", StringComparison.OrdinalIgnoreCase)
         ? "is-active"
@@ -34,28 +30,43 @@
 <body>
 <header class="app-bar">
     <div class="container app-bar__inner">
-        <a class="app-brand" asp-page="/Admin/Home/Index">
+        <a class="app-brand" asp-page="/Admin/Home/Index" title="На главную">
             <span class="app-brand__mark">S</span>
             <span>ShopAPI</span>
         </a>
 
-        <nav class="app-nav">
-            <a class="app-nav__link @dashboardActive" asp-page="/Admin/Home/Index">Дашборд</a>
-            <a class="app-nav__link @catalogActive" asp-page="/Admin/Catalog/Index">Каталог</a>
-            <a class="app-nav__link @categoriesActive" asp-page="/Admin/Categories/Index">Категории</a>
-            <a class="app-nav__link @attributesActive" asp-page="/Admin/Attributes/Index">Атрибуты</a>
-            <a class="app-nav__link @productsActive" asp-page="/Admin/Products/Index">Товары</a>
-        </nav>
+        @if (!hideNav)
+        {
+            <nav class="app-nav">
+                <a class="app-nav__link @catalogActive" asp-page="/Admin/Catalog/Index">Каталог</a>
+                <a class="app-nav__link @categoriesActive" asp-page="/Admin/Categories/Index">Категории</a>
+                <a class="app-nav__link @attributesActive" asp-page="/Admin/Attributes/Index">Атрибуты</a>
+                <a class="app-nav__link @productsActive" asp-page="/Admin/Products/Index">Товары</a>
+            </nav>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="app-user">
+                    <span class="app-user__name">@User.Identity.Name</span>
+                    <form method="post" asp-page="/Admin/Logout">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Выйти</button>
+                    </form>
+                </div>
+            }
+        }
     </div>
 </header>
 
 <main class="container app-main">
-    <nav class="breadcrumbs" aria-label="Хлебные крошки">
-        <ol>
-            <li><a asp-page="/Admin/Home/Index">Главная</a></li>
-            @RenderSection("Breadcrumbs", required: false)
-        </ol>
-    </nav>
+    @if (!hideNav)
+    {
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <ol>
+                <li><a asp-page="/Admin/Home/Index">Главная</a></li>
+                @RenderSection("Breadcrumbs", required: false)
+            </ol>
+        </nav>
+    }
 
     @if (TempData["Success"] is string successMessage)
     {

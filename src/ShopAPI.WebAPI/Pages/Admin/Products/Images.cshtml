@@ -35,6 +35,7 @@ else
                     }
 
                     <form method="post" asp-page-handler="SetMain" class="mb-2" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                         <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.MainUploader" />
                         <button type="submit" class="btn btn-primary">Сохранить как главное</button>
                     </form>
@@ -42,6 +43,7 @@ else
                     @if (!string.IsNullOrWhiteSpace(Model.Product.MainImageUrl))
                     {
                         <form method="post" asp-page-handler="RemoveMain" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                             <button type="submit" class="btn btn-outline-danger">Удалить главное</button>
                         </form>
                     }
@@ -70,14 +72,17 @@ else
 
                                     <div class="btn-group btn-group-sm">
                                         <form method="post" asp-page-handler="MoveUp" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                                             <input type="hidden" name="imageId" value="@image.Id" />
                                             <button type="submit" class="btn btn-outline-secondary">↑</button>
                                         </form>
                                         <form method="post" asp-page-handler="MoveDown" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                                             <input type="hidden" name="imageId" value="@image.Id" />
                                             <button type="submit" class="btn btn-outline-secondary">↓</button>
                                         </form>
                                         <form method="post" asp-page-handler="Remove" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                                             <input type="hidden" name="imageId" value="@image.Id" />
                                             <button type="submit" class="btn btn-outline-danger">Удалить</button>
                                         </form>
@@ -90,6 +95,7 @@ else
                     @if (Model.Product.AdditionalImages.Count < 10)
                     {
                         <form method="post" asp-page-handler="Add" asp-route-id="@Model.Id">
+                        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
                             <partial name="~/Pages/Admin/Shared/_ImageUploader.cshtml" model="Model.AddUploader" />
                             <button type="submit" class="btn btn-outline-primary">Добавить</button>
                         </form>

@@ -38,9 +38,7 @@ public class CategoryPolicy
                 "Category.NotLeaf");
     }
 
-    /// <summary>
-    /// Проверка для сценария создания: родитель должен быть листовым по товарам.
-    /// </summary>
+    // Проверка при создании: у родителя не должно быть товаров
     public async Task EnsureParentHasNoProductsAsync(int parentId, CancellationToken ct)
     {
         if (await _products.HasProductsInCategoryAsync(parentId, ct))
@@ -49,9 +47,7 @@ public class CategoryPolicy
                 "Category.ParentHasProducts");
     }
 
-    /// <summary>
-    /// Проверка для сценария удаления: у категории не должно быть ни детей, ни товаров.
-    /// </summary>
+    // Проверка при удалении: у категории не должно быть ни детей, ни товаров
     public async Task EnsureCategoryIsEmptyAsync(int categoryId, CancellationToken ct)
     {
         if (await _categories.HasChildrenAsync(categoryId, ct))

@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,5 +37,7 @@ public static class DependencyInjection
         services.AddScoped<CategoryPolicy>();
         services.AddScoped<AttributePolicy>();
         services.AddScoped<AttributeValuePolicy>();
+
+        services.AddScoped<ShopAPI.Application.Showcase.Services.ShowcaseCatalogService>();
     }
 }

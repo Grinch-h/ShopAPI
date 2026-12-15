@@ -4,4 +4,5 @@ namespace ShopAPI.Application.Products.Commands.SetProductMainImage;
 
 public record SetProductMainImageCommand(
     int ProductId,
-    string? ImageKey) : IRequest;
+    string? ImageKey,
+    uint RowVersion) : IRequest;

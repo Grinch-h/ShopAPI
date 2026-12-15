@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ShopAPI.Domain.Attributes;
 using ShopAPI.Domain.Categories;
 using ShopAPI.Domain.Products;
+using ShopAPI.Domain.Users;
 
 namespace ShopAPI.Infrastructure.Persistence;
 
@@ -15,6 +16,7 @@ public class ShopDbContext : DbContext
     public DbSet<CategoryAttribute> CategoryAttributes => Set<CategoryAttribute>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
